@@ -36,3 +36,18 @@ IMPORTANT NOTES
 - Service-provider listings are hidden from the public directory until an administrator approves them.
 - Admin-only moderation functions reuse the existing Supabase admin_stats authorization gate.
 - The code was syntax-checked locally. No live Supabase migration, browser session, payment, or end-to-end production test was run in this environment. Test the new SQL and flows in a staging/preview deployment before replacing production.
+
+
+UPDATE V2 — 29 NOVEMBER 2026
+- Reduced the Home / Inbox / Notifications / Search header icon sizes.
+- Removed the extra home heading and simplified the job composer placeholder to “Post a job opportunity”.
+- Moved Zambia and local opportunity value counters to Explore in a dark green matrix-style panel.
+- Removed the duplicate Explore search input; use the header Search icon.
+- Removed the home location/filter chip row and now show an All Zambia feed with the member's district beside the heading.
+- Tightened mobile job cards and made the home feed full-width.
+- Added small partner/ad placeholder banners after every three home-feed posts.
+- Added a large Recommended for You profile banner graphic and moved profile actions above the member name/username.
+- Added household/errand examples beneath that Explore category and service examples beneath Service Providers.
+- The Share action remains plain text without a star; the separate Save action retains its star indicator.
+
+The ad banners are placeholders only; no advertiser or paid ad network is connected. The green matrix figures use the existing opportunity_value_national and opportunity_value_by_district views.
