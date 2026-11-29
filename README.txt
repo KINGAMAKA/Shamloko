@@ -1,5 +1,5 @@
 iShamloco — Green Theme Feature Update
-Build date: 29 November 2026
+Build date: 29 November 2026 — combined Explore, rental and posting update
 
 CONTENTS
 - index.html                 Main marketplace app
@@ -9,12 +9,13 @@ CONTENTS
 - manifest.webmanifest       PWA manifest
 - brand-logo.svg             New iShamloco logo
 - icon-192.png / icon-512.png PWA icons
+- assets/banner-01.webp through banner-10.webp custom Explore category artwork
 
 WHAT CHANGED
 1. Rebranded the app and admin dashboard to iShamloco (lowercase initial i), with a custom forest-green logo.
 2. Reworked the mobile header into two rows: logo/menu, then Home, Inbox, Notifications and Search custom icons.
-3. Rebuilt Explore's horizontal, swipeable category bar: Recommended for You, Official Jobs, Household & Errands, Service Providers, Virtual Jobs.
-4. Added a Service Providers directory for garbage collection, cleaning, security, plumbing, electrical, DSTV installation and other services. New listings enter pending review; administrators can approve, reject or suspend them.
+3. Built a ten-category illustrated Explore gallery, with a large featured tile, four compact tiles and five additional swipeable banners.
+4. Expanded the Service Providers directory with qualifications and experience fields for plumbers, electricians, graphic designers, cleaners, security, DSTV installers and other skilled professionals. New listings enter pending review.
 5. Added signup onboarding preferences and a Recommended tab on the member profile, plus preference editing in profile settings.
 6. Added Contact Us with clearly marked temporary placeholders: +260 000 000 000, hello@ishamloco.com, Zambia, placeholder support hours and social links.
 7. Added a general Report a Problem / Scam form and expanded job-report details for the administrator Reports queue.
@@ -25,7 +26,7 @@ WHAT CHANGED
 DEPLOYMENT
 1. Back up the current live files before replacing anything.
 2. Open Supabase SQL Editor and run the complete supabase-migration.sql file included here. The file includes the previously supplied migrations plus the new iShamloco additions. Run it before deploying the new frontend/admin files.
-3. Upload/replace index.html, admin.html, sw.js and manifest.webmanifest in the same hosting root. Also upload brand-logo.svg, icon-192.png and icon-512.png.
+3. Upload/replace index.html, admin.html, sw.js and manifest.webmanifest in the same hosting root. Also upload brand-logo.svg, icon-192.png, icon-512.png and the complete assets/ folder (all ten banner images).
 4. Keep the existing Supabase project URL and publishable anon key. No service-role key is included or required in the browser.
 5. After deployment, hard-refresh the site or close/reopen the installed PWA so the updated service-worker cache is used.
 
@@ -38,16 +39,18 @@ IMPORTANT NOTES
 - The code was syntax-checked locally. No live Supabase migration, browser session, payment, or end-to-end production test was run in this environment. Test the new SQL and flows in a staging/preview deployment before replacing production.
 
 
-UPDATE V2 — 29 NOVEMBER 2026
-- Reduced the Home / Inbox / Notifications / Search header icon sizes.
-- Removed the extra home heading and simplified the job composer placeholder to “Post a job opportunity”.
-- Moved Zambia and local opportunity value counters to Explore in a dark green matrix-style panel.
-- Removed the duplicate Explore search input; use the header Search icon.
-- Removed the home location/filter chip row and now show an All Zambia feed with the member's district beside the heading.
-- Tightened mobile job cards and made the home feed full-width.
-- Added small partner/ad placeholder banners after every three home-feed posts.
-- Added a large Recommended for You profile banner graphic and moved profile actions above the member name/username.
-- Added household/errand examples beneath that Explore category and service examples beneath Service Providers.
-- The Share action remains plain text without a star; the separate Save action retains its star indicator.
+COMBINED UPDATE DETAILS
+- Explore now has ten illustrated category tiles; the first five form the featured mobile gallery and the remaining five scroll horizontally. Each tile opens its corresponding listing view.
+- National active opportunity value and active-job count are compact metrics on Explore; they are no longer shown on Home.
+- Home location chips filter by All Zambia, province, virtual, or individual district/city.
+- Service provider profiles support qualifications and experience; new profiles require admin approval.
+- Homes for Rent uses its own homes_for_rent table and is not included in jobs/Home/ordinary Explore feeds. Rental listings require admin approval before appearing publicly.
+- Home has separate Post a Job and Post a House for Rent buttons; both open the shared three-choice posting sheet.
+- Job type is Official, Casual or Virtual. Physical jobs can require travel to the location or a worker based nearby, with an optional neighbourhood. Virtual jobs hide physical location inputs.
+- The dropdown includes Settings and Log out; removed the Posted Job, Inbox Messages and Admin Panel menu entries.
 
-The ad banners are placeholders only; no advertiser or paid ad network is connected. The green matrix figures use the existing opportunity_value_national and opportunity_value_by_district views.
+DATABASE MIGRATION
+Run the complete supabase-migration.sql file before deploying the frontend. It adds service-provider credential fields, job neighbourhood fields and the separate homes_for_rent table with owner/public RLS and admin moderation RPCs. Rental listings remain pending until an administrator approves them using admin_review_rental_home; use admin_list_rental_homes() to inspect submissions.
+
+TEST LIMITATION
+Frontend JavaScript is syntax-checked locally. No live Supabase migration, production browser session, provider moderation, rental moderation, or end-to-end posting test was run. Apply the migration in Supabase and verify the workflows in a staging deployment first.
