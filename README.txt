@@ -1,27 +1,24 @@
-SHAMLOKO — APPLICANT MANAGEMENT UPDATE
+SHAMLOKO — NEO MARKETPLACE UI REFRESH
+Build: 2026-11-29
 
-FILES
-- index.html: updated main application frontend.
-- admin.html: matching admin page, unchanged.
-- applicant_management.sql: Supabase migration required for secure applicant selection and qualification access.
+CONTENTS
+- index.html: complete existing SHAMLOKO frontend with Neo Marketplace visual theme.
+- sw.js: service worker with refreshed cache version.
+- manifest.webmanifest: installable PWA manifest.
+- icon-192.png / icon-512.png: application icons.
+- supabase-migration.sql: latest database migration supplied with the source files.
 
-INSTALLATION
-1. Back up the current deployed index.html and admin.html.
-2. In Supabase SQL Editor, run applicant_management.sql.
-3. Confirm the SQL finishes successfully.
-4. Replace the deployed index.html with this package's index.html.
-5. Keep admin.html as supplied (it is included for a matched package; it does not need functional changes for this feature).
-6. Publish/deploy and hard-refresh the website.
+IMPORTANT PRESERVATION NOTE
+This update is a visual-only redesign. Existing application JavaScript, Supabase URL/key, database queries, authentication, event handlers, routes, page structure, job posting/application workflows, profile interactions and button actions were retained. The visual layer was updated to the Neo Marketplace aesthetic (off-white surfaces, navy typography, electric blue/violet accents, refined cards, spacing and subtle motion).
 
-WHAT CHANGES
-- Profile > Posted lists each job separately with its application count and a View applicants and job action.
-- Job owners can review applicants' introduction, skills, bio, verification status, portfolio and uploaded qualifications.
-- Qualification files are opened through short-lived signed URLs; the SQL adds a Storage SELECT policy scoped to posters whose jobs the applicant applied to.
-- Selecting a candidate invokes the new select_job_applicant RPC. It calls the existing accept_application RPC first (to preserve the existing assignment workflow), closes the job by setting status to assigned, and rejects all other pending applications.
-- Assigned jobs disappear from the home feed because the existing feed only displays published and applications_open jobs.
-- Profile > Applications shows pending and selected applications. Rejected applications are intentionally excluded.
+DEPLOYMENT
+1. Back up the currently deployed SHAMLOKO files.
+2. Upload the contents of this folder to the same hosting root, replacing the previous index.html and sw.js and adding the manifest and icons.
+3. Do not change the Supabase project or environment settings.
+4. The included SQL file is the migration delivered with the latest source upload. If it has already been run successfully in Supabase, do not run it again unnecessarily. If it has not been run, review and run it once in the Supabase SQL Editor before deploying, as required by the source README.
+5. After deployment, open SHAMLOKO in a private/incognito tab or clear the site's cached data once if an old visual version remains.
 
-IMPORTANT COMPATIBILITY NOTES
-- The migration intentionally reuses the existing public.accept_application(uuid) function used by the current app. If that function is missing or has a different signature in your Supabase project, the migration will fail when the new RPC is called; send the exact error before changing anything else.
-- The qualification document policy assumes the existing private Storage bucket is named 'qualifications' and uploads use the existing path format user_uuid/filename, as in the current frontend.
-- This package does not alter admin authentication, payment logic, existing users, or existing application records.
+NOTES
+- Supabase JavaScript is loaded from jsDelivr, so a network connection is required.
+- The UI uses Google Fonts with system-font fallbacks.
+- No SHAMLOKO BOOST files, schema, or features are included. This is the main SHAMLOKO marketplace.
