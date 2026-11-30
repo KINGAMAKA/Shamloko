@@ -1,34 +1,32 @@
-iSHAMLOCO MAIN MARKETPLACE — COMBINED UPDATE (30 NOV 2026)
+iShamloco Admin Redesign + Automatic Publishing Update
+30 November 2026
 
-IMPORTANT: This package is for the main iShamloco marketplace only. It is not SHAMLOKO BOOST.
-
-PACKAGE CONTENTS
-- index.html: updated main app
-- admin.html: admin dashboard with provider, property, car and Buy & Sell moderation
-- supabase-migration.sql: additive database migration
-- sw.js: updated service worker cache version
-- assets/: existing Explore banner images
+WHAT CHANGED
+- Redesigned admin first screen as a compact platform overview.
+- Replaced the sideways-scrolling admin tabs with a dropdown section selector.
+- Dashboard shows registered users, new users this month, recent sign-ups, verified users,
+  published posts/listings, jobs, properties, cars, Buy & Sell, service providers, reports
+  and pending payments.
+- User-submitted property, car, Buy & Sell and professional listings publish immediately.
+- Existing jobs and profile posts remain on their current direct-publishing flow.
+- Removed routine publish/reject approval actions from the admin listing screens.
+- Admin can still remove inappropriate listings. Payment and identity verification workflows
+  remain separate and are not disabled.
+- Existing photos, assets, branding, Supabase URL and publishable key are preserved.
 
 DEPLOYMENT ORDER
-1. Back up your current GitHub repository files.
-2. Open Supabase SQL Editor for the existing project and run supabase-migration.sql once. It preserves the existing Supabase URL/key and ordinary membership tables.
-3. Replace index.html, admin.html and sw.js in the GitHub repository with the files in this package.
-4. Upload the complete assets folder and preserve its filenames.
-5. Commit/push changes, then open the app and refresh. If an old screen remains cached, close the app and reopen it.
+1. Back up the current Supabase database.
+2. Open Supabase SQL Editor in the MAIN iShamloco project.
+3. Paste and run admin-redesign-migration.sql.
+4. Replace index.html and admin.html in the existing GitHub repository.
+5. Replace sw.js as well, so mobile browsers refresh their cached files.
+6. Upload all files in the assets folder from this ZIP into the existing GitHub assets folder.
+7. Commit the changes and refresh the website. If the app is installed, close and reopen it
+   after the service worker updates.
 
-FEATURES IN THIS UPDATE
-- Smaller header navigation icons; compact Home composer.
-- Removes the People You Follow feed from Home; Following feed is available on your own Profile.
-- Avoids displaying an empty city opportunities card.
-- Property listings support rent and sale, with valid database property types/payment periods.
-- Dedicated Car marketplace (sale, hire, wanted) with member responses, and general Buy & Sell marketplace.
-- Dedicated marketplaces are not included in job feeds.
-- Fixes provider experience_years field mapping. Provider registration starts a one-time 30-day trial; separate Lite K9 and Pro K19 provider payment workflow.
-- Admin tabs for providers, property, cars and Buy & Sell listings.
-- Keeps ordinary job membership plans and pricing separate and unchanged.
-
-NOTES
-- Provider profile approval and provider subscription are separate: approval controls business legitimacy; trial/payment controls listing access. The migration creates trial records on provider registration.
-- Marketplace listings are submitted as pending and require admin publication.
-- Property sales reuse the legacy rent_zmw amount column for backward compatibility; the listing_type column distinguishes rent vs sale.
-- Verify mobile money payments manually before approving provider subscriptions.
+IMPORTANT
+- Do not use this update on SHAMLOKO BOOST. It is for the main iShamloco marketplace only.
+- Do not replace your Supabase project URL or publishable key.
+- This migration does not turn off payment verification, identity verification, or account
+  moderation. It only removes admin approval as a condition for ordinary user listings.
+- The SQL migration is additive/idempotent for the objects it creates. Back up first.
