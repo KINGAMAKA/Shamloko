@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="GOVAI is an AI assistant with a focus on Zambia, its people, institutions and public systems.">
+  <title>GOVAI 3.0 – Zambia's Government AI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="side-top">
+        <div class="brand-small"><span class="brand-mark">G</span><strong>GOVAI</strong></div>
+        <button id="closeSidebar" class="icon-btn close-side" aria-label="Close menu">×</button>
+      </div>
+      <button id="newChatBtn" class="new-chat">＋ <span>New Chat</span></button>
+      <div class="side-label">YOUR CHATS</div>
+      <div id="historyList" class="history-list"><p class="muted side-empty">Your conversations will appear here.</p></div>
+      <div class="side-label services-label">EXPLORE TOPICS</div>
+      <nav class="service-nav demos">
+        <button data-prompt="Explain how the Zambian government is structured, including ministries and Parliament.">🏛️ Government & Parliament</button>
+        <button data-prompt="Help me understand public services available in Zambia.">📄 Public services</button>
+        <button data-prompt="Tell me about Zambia's economy, national budget and key statistics. Use current sources where possible.">📊 Economy & statistics</button>
+        <button data-prompt="Help me understand healthcare and education services in Zambia.">🏥 Health & education</button>
+        <button data-prompt="Explain laws, courts and citizens' rights in Zambia in simple language.">⚖️ Law & justice</button>
+        <button data-prompt="Tell me about infrastructure, transport, energy and local government in Zambia.">🏗️ Infrastructure</button>
+      </nav>
+      <div class="sidebar-foot">Independent prototype · Not a government website</div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn" aria-label="Open menu">☰</button>
+        <div class="top-brand"><span class="brand-mark">G</span><strong>GOVAI</strong><button id="chatTitleBtn" class="chat-title-btn hidden" type="button" title="Rename conversation">Rename chat ✎</button></div>
+        <div class="top-actions"><button id="voiceBtn" class="icon-btn" aria-label="Turn spoken read-out on or off" aria-pressed="true">🔊</button><button id="newChatTop" class="icon-btn" aria-label="New chat">＋</button></div>
+      </header>
+
+      <section id="welcome" class="welcome">
+        <div class="welcome-center">
+          <div class="hero-mark">G</div>
+          <h1>GOVAI</h1>
+          <p>Ask me anything. I can help with everyday questions and information about Zambia.</p>
+        </div>
+      </section>
+
+      <section id="chatView" class="chat-view hidden" aria-live="polite">
+        <div id="messages" class="messages"></div>
+      </section>
+      <section id="servicePage" class="service-page hidden" aria-live="polite">
+        <button id="serviceBack" class="back-link" type="button">← Back to services</button>
+        <div id="servicePageContent" class="service-page-content"></div>
+      </section>
+
+      <div class="composer-zone">
+        <div id="suggestions" class="suggestions hidden"></div>
+        <form id="composer" class="composer">
+          <textarea id="question" rows="1" placeholder="Ask anything" aria-label="Ask anything"></textarea>
+          <button id="micBtn" class="mic-btn hidden" type="button" aria-label="Speak your question">🎤</button>
+          <button id="sendBtn" type="submit" aria-label="Send message">↑</button>
+        </form>
+        <p class="disclaimer">GOVAI is an independent AI project, not an official Government of Zambia service. Verify important information with the relevant authority.</p>
+      </div>
+    </main>
+  </div>
+  <script src="./config.js"></script>
+  <script src="./wizard.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

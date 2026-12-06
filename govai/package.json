@@ -1,0 +1,18 @@
+{
+  "name": "govai-zambia",
+  "version": "3.0.0",
+  "private": true,
+  "description": "GOVAI 3.0 \u2013 conversational AI with a focus on Zambia's government and public systems",
+  "scripts": {
+    "copy:web": "node scripts/copy-web.js",
+    "android:sync": "npm run copy:web && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
