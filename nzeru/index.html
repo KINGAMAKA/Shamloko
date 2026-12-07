@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8ed"><meta name="description" content="Nzeru AI by Amaka — playful early learning for young learners in Zambia.">
+<title>Nzeru AI by Amaka</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../index.html" aria-label="Return to Shamloco">← Shamloco</a>
+  <div class="brand"><span class="brandmark">N</span><span><strong>Nzeru AI</strong><small>by Amaka</small></span></div>
+  <button class="icon-btn" id="parentBtn" aria-label="Parent settings">⚙</button>
+</header>
+<main id="app" class="shell">
+  <section id="welcome" class="screen welcome-screen">
+    <div class="welcome-copy"><span class="eyebrow">HELLO, LITTLE LEARNER!</span><h1>Let's learn<br><em>and grow.</em></h1><p>Fun little lessons with your Nzeru teacher.</p><button class="primary" id="startBtn">Start learning →</button><button class="secondary" id="resumeBtn">Continue</button></div>
+    <div class="teacher-scene" aria-hidden="true"><div class="sun"></div><div class="teacher"><div class="hair"></div><div class="face"><i class="eye left"></i><i class="eye right"></i><i class="cheek left"></i><i class="cheek right"></i><i class="smile"></i></div><div class="body"></div><div class="book">ABC</div></div></div>
+  </section>
+  <section id="setup" class="screen panel hidden">
+    <div class="screen-head"><button class="text-btn" id="setupBack">← Back</button><span class="eyebrow">LET'S GET TO KNOW YOU</span></div>
+    <h2>Who is learning?</h2>
+    <label for="learnerName">Your first name</label><input id="learnerName" maxlength="24" placeholder="e.g. Chanda" autocomplete="given-name">
+    <div class="two-col"><div><label for="ageStage">Learning stage</label><select id="ageStage"><option value="little">Little Learners · 2–3</option><option value="nursery">Nursery · 3–4</option><option value="reception">Reception · 4–5</option></select></div><div><label for="language">Language</label><select id="language"><option value="en">English</option><option value="bem">Bemba</option><option value="nya">Nyanja</option><option value="ton">Tonga</option><option value="loz">Lozi</option><option value="knd">Kaonde</option><option value="lun">Lunda</option><option value="lue">Luvale</option></select></div></div>
+    <p class="note">Lessons currently speak in English. More reviewed Zambian-language lessons will be added.</p><button class="primary full" id="saveLearner">Meet my teacher →</button>
+  </section>
+  <section id="dashboard" class="screen hidden">
+    <div class="welcome-line"><div><span class="eyebrow">YOUR CLASSROOM</span><h2 id="helloName">Hello!</h2><p id="dayLabel">Day 1 · Let's begin</p></div><span class="avatar-mini">🌞</span></div>
+    <div class="progress-card"><div><small>YOUR 30-DAY JOURNEY</small><strong id="progressText">0 of 10 lessons done</strong><div class="progress-track"><i id="progressBar"></i></div></div><span class="day-pill" id="dayPill">DAY 1</span></div>
+    <div class="classroom-heading"><h3>Today's lessons</h3><span id="taskStatus">10 little lessons</span></div>
+    <div id="lessonGrid" class="lesson-grid"></div>
+    <div class="bottom-actions"><button class="secondary" id="extraBtn">✨ Extra tutor time</button><button class="text-btn" id="changeLearner">Edit learner</button></div>
+  </section>
+  <section id="lessonView" class="screen hidden">
+    <div class="lesson-nav"><button class="back-pill" id="backLessons">← Classroom</button><span id="lessonCount">1 / 10</span></div>
+    <div class="lesson-card panel">
+      <div class="teacher-row"><div class="teacher-bubble"><span class="teacher-face">😊</span></div><div class="teacher-words"><span class="eyebrow">YOUR TEACHER SAYS</span><p id="teacherSays">Hello!</p></div></div>
+      <div class="lesson-title-row"><span id="lessonIcon">🔤</span><div><span class="eyebrow" id="lessonCategory">LITERACY</span><h2 id="lessonTitle">Meet the letters</h2></div></div>
+      <div id="activityArea" class="activity-area"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div class="lesson-controls"><button class="primary" id="checkBtn">That's my answer</button></div>
+    </div>
+  </section>
+  <section id="extraView" class="screen panel hidden">
+    <div class="lesson-nav"><button class="back-pill" id="extraBack">← Classroom</button><span class="eyebrow">EXTRA TUTOR TIME</span></div>
+    <h2>What shall we explore?</h2><p class="muted">Choose a subject and your teacher will give you a fun question.</p>
+    <div class="extra-grid"><button data-extra="letters">🔤 Letters</button><button data-extra="count">🔢 Counting</button><button data-extra="shapes">🔺 Shapes</button><button data-extra="nature">🌱 Nature</button></div>
+    <div id="extraResult" class="extra-result">Pick a subject to begin.</div><button class="primary full" id="extraNext">Another question</button>
+  </section>
+  <section id="parentView" class="screen panel hidden">
+    <div class="lesson-nav"><button class="back-pill" id="closeParent">← Classroom</button><span class="eyebrow">PARENT SETTINGS</span></div>
+    <h2>Grown-ups' corner</h2>
+    <div class="settings-grid"><label class="setting-line"><span>Teacher voice</span><input type="checkbox" id="voiceOn" checked></label><label class="setting-line"><span>Voice volume</span><input type="range" id="voiceVolume" min="0" max="100" value="85"></label></div>
+    <label for="rewardText">Reward after today's 10 lessons</label><input id="rewardText" maxlength="100" placeholder="e.g. Ice cream or play time">
+    <p class="note">Rewards are reminders for parents to give offline. Nzeru does not issue money or prizes.</p>
+    <div id="parentSummary" class="parent-summary"></div><button class="primary full" id="saveSettings">Save settings</button>
+    <button class="secondary full" id="resetProgress">Reset learner progress</button>
+    <p class="note">Profile, settings and progress stay on this device. Lesson voice uses your device's speech support. The tutor area is guided practice, not an open-ended AI chat.</p>
+  </section>
+  <section id="graduateView" class="screen panel hidden">
+    <div class="graduate-icon">🎓</div><span class="eyebrow">DAY COMPLETE!</span><h2 id="graduateTitle">You did it!</h2><p id="graduateMessage">You finished today's lessons.</p><div id="rewardMessage" class="reward-message"></div><button class="primary full" id="nextLevel" hidden>Start next level →</button><button class="secondary full" id="graduateBack">Back to classroom</button>
+  </section>
+</main>
+<script src="lessons.js"></script><script src="app.js"></script>
+</body></html>
