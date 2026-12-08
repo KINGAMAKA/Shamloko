@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123b2b">
+  <meta name="description" content="Learn and practise everyday Bemba conversations.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>Bemba AI — Learn & Speak</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">B</div>
+    <div class="brand"><strong>Bemba AI</strong><small>Learn • Practise • Preserve</small></div>
+    <span class="offline-pill" id="connectionStatus">Local mode</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">ICIBEMBA · ZAMBIA</p>
+      <h1>Let's speak Bemba.</h1>
+      <p>Start with everyday words and conversations. Help us improve the language library as we grow.</p>
+    </section>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-view="chat">Conversation</button>
+      <button class="tab" data-view="dictionary">Dictionary</button>
+      <button class="tab" data-view="learn">Learn</button>
+      <button class="tab" data-view="contribute">Contribute</button>
+    </nav>
+
+    <section class="view active" id="view-chat">
+      <div class="section-heading"><div><p class="eyebrow">PRACTISE</p><h2>Talk with Bemba AI</h2></div><span class="tag">Starter version</span></div>
+      <div class="notice">This first version matches known words and phrases. If it doesn't know something, it will tell you instead of pretending.</div>
+      <div class="chat-box" id="chatBox" aria-live="polite">
+        <div class="message bot"><small>Bemba AI</small><p>Mwaiseni! Muli shani?</p><p class="translation">Welcome! How are you?</p><button class="speak small" data-speak="Mwaiseni! Muli shani?">🔊 Listen</button></div>
+      </div>
+      <div class="quick-prompts">
+        <button class="chip" data-prompt="How are you?">How are you?</button>
+        <button class="chip" data-prompt="Good morning">Good morning</button>
+        <button class="chip" data-prompt="Thank you">Thank you</button>
+        <button class="chip" data-prompt="What is your name?">What's your name?</button>
+      </div>
+      <form id="chatForm" class="composer">
+        <input id="chatInput" autocomplete="off" placeholder="Type English or Bemba…" aria-label="Your message">
+        <button type="submit" class="primary">Send</button>
+      </form>
+      <p class="hint">Speaker playback uses your phone's available speech voices. Bemba pronunciation is not guaranteed in this version.</p>
+    </section>
+
+    <section class="view" id="view-dictionary">
+      <div class="section-heading"><div><p class="eyebrow">WORD BANK</p><h2>Bemba dictionary</h2></div><span class="tag" id="wordCount">Starter words</span></div>
+      <input class="search" id="dictionarySearch" placeholder="Search English or Bemba…" aria-label="Search dictionary">
+      <div class="filters">
+        <button class="filter active" data-category="all">All</button>
+        <button class="filter" data-category="greetings">Greetings</button>
+        <button class="filter" data-category="people">People</button>
+        <button class="filter" data-category="daily">Everyday</button>
+        <button class="filter" data-category="verbs">Actions</button>
+      </div>
+      <div id="dictionaryList" class="dictionary-list"></div>
+    </section>
+
+    <section class="view" id="view-learn">
+      <div class="section-heading"><div><p class="eyebrow">LESSON 01</p><h2>First conversations</h2></div></div>
+      <div id="lessonList" class="lesson-list"></div>
+      <div class="notice">Some expressions vary by region, age and level of respect. We are collecting local corrections so the app can distinguish standard and Town Bemba.</div>
+    </section>
+
+    <section class="view" id="view-contribute">
+      <div class="section-heading"><div><p class="eyebrow">HELP THE LANGUAGE GROW</p><h2>Teach Bemba AI</h2></div></div>
+      <p class="muted">Suggest a word, phrase or correction. Submissions are stored as unverified until reviewed.</p>
+      <form id="contributionForm" class="contribution-form">
+        <label>English meaning<input id="conEnglish" required placeholder="e.g. I am going home"></label>
+        <label>Bemba expression<input id="conBemba" required placeholder="Enter Bemba"></label>
+        <label>Type<select id="conType"><option value="word">Word</option><option value="phrase">Phrase</option><option value="correction">Correction</option></select></label>
+        <label>Variant<select id="conVariant"><option value="unspecified">Not sure</option><option value="standard">Standard Bemba</option><option value="town">Town / Copperbelt Bemba</option></select></label>
+        <label>Extra context<textarea id="conNotes" rows="3" placeholder="When is it used? Is it respectful, casual, regional?"></textarea></label>
+        <button class="primary" type="submit">Submit contribution</button>
+      </form>
+      <p id="contributionStatus" class="hint" role="status"></p>
+    </section>
+  </main>
+
+  <footer><strong>Bemba AI</strong><span>Independent language project · Version 0.1</span><span>Built to grow with its speakers.</span></footer>
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
