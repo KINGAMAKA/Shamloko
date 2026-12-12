@@ -1,329 +1,225 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHAMLOKO Admin</title>
-<style>:root{--g:#0a7d54;--gl:#e6f4ee;--t:#1c2430;--m:#6b7685;--bd:#e3e7ec}*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--t);font:14px system-ui,sans-serif}
-header{background:#fff;border-bottom:1px solid var(--bd);padding:14px;font-weight:800;letter-spacing:2px;position:sticky;top:0;z-index:5}header b{color:var(--g)}main{max-width:900px;margin:auto;padding:12px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button,button{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--t);font:inherit;font-weight:600;white-space:nowrap}.tabs button.on,button.g{background:var(--g);color:#fff;border-color:var(--g)}button.r{color:#c0392b;border-color:#c0392b}
-.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.k{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px}.k b{display:block;font-size:19px;color:var(--g)}
-.sm{color:var(--m);font-size:12px}h3{margin:16px 0 4px}.br{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}.br span{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br i{height:10px;background:var(--g);border-radius:5px;display:block}.br em{font-style:normal;color:var(--m)}input{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;margin:6px 0}
-/* SHAMLOKO · OPTION A: WARM FOREST — visual-only theme */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap');
-:root{
- --bg:#F5F1E8; --card:#FFFCF6; --g:#164E3B; --gl:#E5EDE4;
- --t:#252A28; --m:#68736B; --bd:#DEDCCF; --hot:#A65B42;
- --forest:#164E3B; --sage:#78977D; --ivory:#F5F1E8; --sand:#E8D2A8;
- --soft:#F0E9DA; --shadow:0 5px 18px rgba(37,42,40,.055);
-}
-html{background:var(--bg)}
-body{background:var(--bg);color:var(--t);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.005em}
-h1,h2,h3,h4,.auth-brand,header>span,.profile-head b{font-family:'Poppins','Inter',sans-serif;letter-spacing:-.02em}
-h1{color:var(--forest);font-weight:700}h3{color:var(--forest);font-weight:600}
-header,nav,#menuPanel,#hsearch,.home-top,.profile-head{background:var(--card);border-color:var(--bd)}
-header{box-shadow:0 2px 10px rgba(37,42,40,.035)}
-header b,.auth-brand b{color:var(--sage)}
-.card,.k{background:var(--card);border-color:var(--bd);box-shadow:var(--shadow)}
-.big,.k b{color:var(--forest)}
-.sm{color:var(--m)}
-input,select,textarea{background:#FFFEFA;border-color:var(--bd);color:var(--t);accent-color:var(--forest)}
-input::placeholder,textarea::placeholder{color:#92988F}
-input:focus,select:focus,textarea:focus{outline:2px solid rgba(120,151,125,.32);border-color:var(--sage)}
-button{background:var(--forest);color:#fff;border-color:var(--forest);font-weight:700;transition:background .15s ease,border-color .15s ease}
-button:hover{background:#103D2E}
-button.alt,.acts button,.hbtn,.bell{background:var(--card);color:var(--forest);border:1px solid var(--sage)}
-button.alt:hover,.acts button:hover,.hbtn:hover,.bell:hover{background:var(--gl)}
-button.a,button.g,.tabs button.on,nav button.post,.hbtn.primary{background:var(--forest);color:#fff;border-color:var(--forest)}
-nav{border-top-color:var(--bd);box-shadow:0 -3px 12px rgba(37,42,40,.035)}
-nav button{background:transparent;color:var(--m)}nav button.on{color:var(--forest);font-weight:800}
-.tag,.chip.on,.pn{background:var(--gl);color:var(--forest);border-color:var(--gl)}
-.chip{background:var(--card);border-color:var(--bd);color:var(--t)}
-.band{background:var(--forest);color:#fff}
-.sep{background:var(--bd)}
-.feed-title,.feed-title.hot{color:var(--forest);border-color:var(--bd)}
-.feed-title.near{color:#58765E}
-.posted-by .posted-label{color:var(--sage)}
-.job-deadline,.err,button.r{color:var(--hot)}
-button.r{background:var(--card);border-color:#D7B5A8}
-#bc{background:var(--hot);color:#fff}
-.av,.av2{background:var(--gl);color:var(--forest)}
-.unread{border-left-color:var(--sage)}
-.m{background:#EEECE4}.m.me{background:var(--gl)}.bub{background:#EEECE4}
-.pc{border-color:var(--sage)}
-.pn{background:var(--gl)}
-.xc{background:var(--bg)}
-.profile-tabs{background:var(--bg)}
-.br i{background:var(--sage)}
-.k{border-radius:12px}
-@media(max-width:640px){.card{border-radius:14px}.home-top,.profile-head{border-radius:14px}}
-
-button.r{background:#FFFCF6;color:#A65B42;border-color:#D7B5A8}header{background:#FFFCF6;color:#164E3B}body{background:#F5F1E8;color:#252A28} .card,.k{background:#FFFCF6;border-color:#DEDCCF;box-shadow:0 5px 18px rgba(37,42,40,.055)} .tabs button.on,button.g{background:#164E3B;border-color:#164E3B}input{background:#FFFEFA;border-color:#DEDCCF}a{color:#164E3B}@media(max-width:640px){main{padding:10px}}
-
-/* Revenue overview */
-.revenue-hero{background:linear-gradient(135deg,#164E3B 0%,#23664D 62%,#78977D 100%);color:#fff;border:0;box-shadow:0 12px 28px rgba(22,78,59,.16);padding:20px;border-radius:18px}
-.revenue-hero .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;opacity:.78;font-weight:800}
-.revenue-hero .total{font:700 clamp(30px,6vw,42px) 'Poppins',sans-serif;letter-spacing:-.04em;margin:5px 0 12px}
-.revenue-hero .hero-meta{display:flex;gap:22px;flex-wrap:wrap}
-.revenue-hero .hero-meta span{display:block;font-size:11px;opacity:.78}
-.revenue-hero .hero-meta b{display:block;font-size:17px;margin-top:2px}
-.revenue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.rev-card{appearance:none;text-align:left;white-space:normal;background:var(--card);color:var(--t);border:1px solid var(--bd);border-radius:14px;padding:13px;min-width:0;box-shadow:var(--shadow)}
-.rev-card:hover,.rev-card.selected{background:var(--gl);border-color:var(--sage);color:var(--forest)}
-.rev-card .rev-label{display:block;color:var(--m);font-size:11px;font-weight:700}
-.rev-card strong{display:block;color:var(--forest);font:700 21px 'Poppins',sans-serif;margin:5px 0}
-.rev-card small{display:block;color:var(--m);font-size:11px}
-.rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.rev-chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding:12px 4px 0;border-bottom:1px solid var(--bd);overflow:hidden}
-.rev-bar-wrap{height:100%;flex:1;min-width:4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
-.rev-bar{width:100%;max-width:18px;min-height:2px;background:linear-gradient(180deg,#78977D,#164E3B);border-radius:5px 5px 1px 1px}
-.rev-bar-wrap small{font-size:9px;color:var(--m);white-space:nowrap}
-.rev-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--m);margin-top:10px}
-.rev-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#164E3B;margin-right:5px}
-.rev-table{width:100%;border-collapse:collapse;font-size:12px}
-.rev-table th,.rev-table td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--bd);vertical-align:top}
-.rev-table th{color:var(--m);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
-.rev-table td.amount{font-weight:800;color:var(--forest);white-space:nowrap}
-.rev-table-wrap{overflow-x:auto}
-.rev-empty{padding:16px;color:var(--m);font-size:12px;text-align:center}
-.disclaimer{margin-top:22px;border-top:1px solid var(--bd);padding:14px 4px 24px;color:var(--m);font-size:11px;line-height:1.6}
-@media(max-width:620px){.revenue-grid{grid-template-columns:1fr 1fr}.rev-card:last-child{grid-column:1/-1}.revenue-hero{padding:17px}.rev-table{min-width:560px}.rev-chart{height:125px}}
-
-</style></head>
-<body><header>SHAM<b>LOKO</b> ADMIN</header><main id="a">Loading…</main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c32">
+<title>Amaka CEO OS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#172923;--muted:#6d7b75;--line:#e2e9e5;--bg:#f4f7f5;--card:#fff;--green:#176b50;--green2:#e8f3ed;--gold:#c39a4a;--red:#b64d4d;--shadow:0 8px 28px #173b2d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:#fff;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#fff;color:var(--green);border:1px solid var(--line)}.danger{background:#fff1f0;color:var(--red);border:1px solid #f2d6d3}.quiet{background:transparent;color:var(--muted);padding:8px}.small{font-size:12px;padding:7px 10px}.full{width:100%}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#77a992;box-shadow:0 0 0 3px #176b5014}textarea{min-height:90px;resize:vertical}label{display:block;color:#52645c;font-size:12px;font-weight:700;margin:10px 0 5px}
+.top{height:62px;background:#123c32;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #102c241c}.brand{font-weight:900;letter-spacing:.7px;font-size:16px}.brand span{color:#e2c17e}.topright{display:flex;align-items:center;gap:10px}.userpill{font-size:12px;color:#d7e7df;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1440px;margin:auto;min-height:calc(100vh - 62px)}
+.side{padding:20px 12px;border-right:1px solid var(--line);background:#fbfcfb;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}.sidehead{font-size:10px;color:#8b9892;font-weight:800;letter-spacing:1.3px;padding:12px 12px 7px}.navbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#53645c;padding:11px 12px;border-radius:10px;margin:2px 0;font-weight:650}.navbtn.active{background:var(--green2);color:var(--green)}.navico{width:20px;text-align:center;font-size:16px}
+main{padding:24px;min-width:0}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}.pagehead h1{margin:0;font-size:25px;letter-spacing:-.5px}.sub{color:var(--muted);margin-top:5px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0}.metriclabel{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:25px;font-weight:850;letter-spacing:-.7px;margin:7px 0 4px}.metricnote{font-size:11px;color:var(--muted)}.sectiontitle{font-size:15px;font-weight:800;margin:0 0 12px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:270px}.toolbar select{max-width:190px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #edf1ee;font-size:12px;vertical-align:middle}th{background:#f8faf8;color:#718078;font-size:10px;text-transform:uppercase;letter-spacing:.6px;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-flex;padding:4px 8px;border-radius:30px;background:#eef3ef;color:#4b6257;font-size:10px;font-weight:750}.status.good{background:#e6f5ec;color:#207247}.status.warn{background:#fff4df;color:#8b641d}.status.bad{background:#ffeded;color:#a13d3d}.rowactions{display:flex;gap:5px;white-space:nowrap}.rowactions button{font-size:10px;padding:6px 8px}.empty{padding:30px;text-align:center;color:var(--muted)}.progress{height:8px;background:#edf2ee;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}.listitem{padding:12px 0;border-bottom:1px solid #edf1ee}.listitem:last-child{border:0}.flexbetween{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f0f4f1;color:#5d7066;font-size:10px;font-weight:700}
+.modalback{position:fixed;inset:0;background:#10251fc2;display:flex;align-items:center;justify-content:center;padding:15px;z-index:50}.modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:17px;padding:20px;box-shadow:0 25px 80px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.modalhead h2{font-size:18px;margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field.fullspan{grid-column:1/-1}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#173d31;color:#fff;padding:11px 16px;border-radius:12px;z-index:80;box-shadow:var(--shadow);max-width:90vw}.toast.error{background:#963d3d}
+.authwrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#eaf2ed,#f7f8f5)}.authcard{background:#fff;width:min(430px,100%);padding:28px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px #193b2d13}.authcard h1{margin:0 0 6px;font-size:25px}.authcard p{color:var(--muted);line-height:1.5}.authlogo{font-weight:900;color:var(--green);letter-spacing:1px;margin-bottom:22px}
+.chart{height:185px;display:flex;align-items:flex-end;gap:9px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}.bar{width:100%;max-width:38px;background:#77a992;border-radius:6px 6px 0 0;min-height:2px}.barlabel{font-size:9px;color:var(--muted);white-space:nowrap}.barval{font-size:9px;color:#4c6156}
+.mobilebottom{display:none}.notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f0dfb8;color:#765b25;font-size:12px;line-height:1.5;margin:12px 0}.greenbox{background:#eef7f1;border:1px solid #d8eade;border-radius:12px;padding:13px}.linkbtn{background:none;color:var(--green);padding:0;font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:18px}}
+@media(max-width:650px){.top{height:56px;padding:0 13px}.shell{display:block;min-height:calc(100vh - 56px)}.side{display:none}main{padding:16px 13px 88px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid2{grid-template-columns:1fr}.card{padding:13px}.metric{font-size:21px}.pagehead{display:block}.pagehead .actions{margin-top:12px}.pagehead h1{font-size:22px}.userpill{display:none}.mobilebottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:25;justify-content:space-around;padding:6px 3px calc(6px + env(safe-area-inset-bottom))}.mobilebottom button{background:transparent;color:#62736a;padding:7px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}.mobilebottom button.active{color:var(--green)}.mobilebottom b{font-size:17px}.formgrid{grid-template-columns:1fr}.field.fullspan{grid-column:auto}.toolbar input,.toolbar select{max-width:none;flex:1;min-width:130px}.modal{padding:16px}.topright button{padding:8px}.chart{gap:4px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Executive headquarters</h1><p>Connecting to your secure workspace…</p></div></div></div>
+<div id="toastHost"></div>
 <script>
-const db=supabase.createClient('https://arfsggndgyezukwuvmad.supabase.co','sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor');
-const $=s=>document.querySelector(s),A=$('#a'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K=n=>'K'+Number(n||0).toLocaleString('en-US'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'0%',N=x=>Number(x||0);
-let tab='Dashboard';const TABS=['Dashboard','Users','Jobs','Bulk Upload','Payments','Verification','Reports'];
-const kp=(l,v)=>`<div class="k"><span class="sm">${l}</span><b>${v}</b></div>`;
-const bars=(a,key,val,f=x=>x)=>{const m=Math.max(1,...a.map(x=>N(x[val])));return a.map(x=>`<div class="br"><span>${esc(x[key])}</span><i style="width:${N(x[val])/m*100}%"></i><em>${f(x[val])}</em></div>`).join('')||'<div class="sm">No data yet</div>';};
+(() => {
+'use strict';
+const SUPABASE_URL='https://arfsggndgyezukwuvmad.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor';
+const OWNER_EMAIL='adminamaka@gmail.com';
+const authStorage={
+ getItem:k=>{const pref=localStorage.getItem('shamloko_remember');if(pref==='0')return sessionStorage.getItem(k);return localStorage.getItem(k)||sessionStorage.getItem(k);},
+ setItem:(k,v)=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;store.setItem(k,v);},
+ removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);}
+};
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{db:{schema:'ceo'},auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,c='ZMW')=>{let v=Number(n||0);return (c==='USD'?'$':'K')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const dateNow=()=>new Date().toISOString().slice(0,10);
+const state={user:null,tab:'overview',cache:{},search:'',modal:null,editing:null,settings:{target_usd:10000000,base_currency:'ZMW',zmw_per_usd:25}};
+const NAV=[
+ {head:'EXECUTIVE',items:[['overview','▦','Overview'],['portfolio','◈','Business portfolio'],['finance','↗','Finance'],['wealth','◆','Wealth & $10M target']]},
+ {head:'OPERATIONS',items:[['projects','▤','Projects'],['tasks','✓','Tasks'],['sales','◎','Sales pipeline'],['team','♙','Team & hiring']]},
+ {head:'LEADERSHIP',items:[['reviews','◷','CEO reviews'],['vault','▧','Knowledge vault'],['reports','▥','Reports & exports'],['settings','⚙','Settings']]}
+];
+const META={
+ businesses:{table:'businesses',title:'Business portfolio',singular:'business',desc:'Your companies, ventures and commercial assets.',icon:'◈',fields:[
+  ['name','Business / venture','text',true],['category','Category','select',true,['Technology','Construction','Entertainment','Education','AI / Research','Music','Other']],['status','Operating status','select',true,['Idea','Building','Pilot','Operating','Paused','Exited']],['website','Website','url'],['monthly_target','Monthly revenue target','number'],['description','Description','textarea'],['notes','Notes','textarea']
+ ],cols:['name','category','status','website'],search:['name','category','description']},
+ transactions:{table:'transactions',title:'Finance ledger',singular:'transaction',desc:'Record income, expenses and outstanding items. Cleared records drive cash-flow totals.',icon:'↗',fields:[
+  ['type','Type','select',true,['Income','Expense']],['amount','Amount','number',true],['currency','Currency','select',true,['ZMW','USD']],['status','Status','select',true,['Cleared','Pending','Void']],['transaction_date','Date','date',true],['business_id','Business','business'],['category','Category','select',false,['Sales','Contract','Sponsorship','Subscription','Materials','Payroll','Transport','Marketing','Software','Operations','Investment','Other']],['counterparty','Customer / supplier','text'],['reference','Reference / receipt','text'],['notes','Notes','textarea']
+ ],cols:['type','amount','currency','status','transaction_date','category','counterparty'],search:['type','category','counterparty','reference','notes']},
+ goals:{table:'goals',title:'Strategic goals',singular:'goal',desc:'Track measurable outcomes and deadlines.',icon:'◎',fields:[
+  ['title','Goal','text',true],['description','Description','textarea'],['target_value','Target value','number'],['current_value','Current value','number'],['unit','Unit (K, USD, users, etc.)','text'],['due_date','Target date','date'],['status','Status','select',true,['Not started','In progress','At risk','Completed','Paused']],['priority','Priority','select',true,['Critical','High','Medium','Low']]
+ ],cols:['title','current_value','target_value','unit','due_date','status','priority'],search:['title','description','status']},
+ projects:{table:'projects',title:'Projects',singular:'project',desc:'Manage product launches, contracts, events and strategic initiatives.',icon:'▤',fields:[
+  ['name','Project name','text',true],['business_id','Business','business'],['description','Description','textarea'],['status','Status','select',true,['Planning','In progress','Blocked','On hold','Completed','Cancelled']],['priority','Priority','select',true,['Critical','High','Medium','Low']],['progress','Progress %','number'],['start_date','Start date','date'],['due_date','Deadline','date'],['budget','Budget','number'],['currency','Currency','select',true,['ZMW','USD']]
+ ],cols:['name','status','priority','progress','due_date','budget','currency'],search:['name','description','status']},
+ tasks:{table:'tasks',title:'Tasks & execution',singular:'task',desc:'Turn priorities into assigned work with deadlines and accountability.',icon:'✓',fields:[
+  ['title','Task','text',true],['project_id','Project','project'],['business_id','Business','business'],['assigned_to','Assigned to','text'],['description','Details','textarea'],['status','Status','select',true,['To do','In progress','Waiting','Done','Cancelled']],['priority','Priority','select',true,['Critical','High','Medium','Low']],['due_date','Due date','date'],['estimated_hours','Estimated hours','number'],['actual_hours','Actual hours','number']
+ ],cols:['title','assigned_to','status','priority','due_date','project_id'],search:['title','assigned_to','description','status']},
+ leads:{table:'leads',title:'Sales pipeline',singular:'opportunity',desc:'Track customers, sponsors, investors, contracts and partnership opportunities.',icon:'◎',fields:[
+  ['name','Contact / decision-maker','text',true],['organization','Organization','text'],['business_id','Business','business'],['opportunity','Opportunity','text',true],['contact','Phone / WhatsApp','text'],['email','Email','email'],['value','Potential value','number'],['currency','Currency','select',true,['ZMW','USD']],['stage','Stage','select',true,['New','Contacted','Meeting','Proposal sent','Negotiation','Won','Lost']],['next_action','Next action','text'],['follow_up_date','Follow-up date','date'],['notes','Notes','textarea']
+ ],cols:['name','organization','opportunity','value','currency','stage','follow_up_date'],search:['name','organization','opportunity','contact','email','stage']},
+ team:{table:'team_members',title:'Team & hiring',singular:'team member',desc:'Build the organization: people, roles, recruitment and employment costs.',icon:'♙',fields:[
+  ['full_name','Full name','text',true],['role_title','Role / position','text',true],['email','Email','email'],['phone','Phone','text'],['employment_type','Engagement','select',true,['Employee','Contractor','Consultant','Intern','Candidate']],['status','Status','select',true,['Planned','Recruiting','Active','On leave','Exited']],['monthly_cost','Monthly cost','number'],['currency','Currency','select',true,['ZMW','USD']],['skills','Skills / strengths','textarea'],['notes','Notes','textarea']
+ ],cols:['full_name','role_title','employment_type','status','monthly_cost','currency'],search:['full_name','role_title','email','skills']},
+ assets:{table:'assets_liabilities',title:'Wealth tracker',singular:'asset / liability',desc:'Record business and personal assets and liabilities. Values are manually entered and are not bank balances.',icon:'◆',fields:[
+  ['record_type','Record type','select',true,['Asset','Liability']],['name','Asset / liability name','text',true],['value','Current estimated value','number',true],['currency','Currency','select',true,['USD','ZMW']],['business_id','Related business','business'],['valuation_date','Valuation date','date'],['notes','Notes','textarea']
+ ],cols:['record_type','name','value','currency','valuation_date','business_id'],search:['record_type','name','notes']},
+ reviews:{table:'reviews',title:'CEO reviews',singular:'review',desc:'Record weekly wins, misses, financial results and next-week commitments.',icon:'◷',fields:[
+  ['review_date','Review date','date',true],['period','Period','select',true,['Weekly','Monthly','Quarterly']],['wins','Wins / progress','textarea',true],['misses','What did not happen?','textarea'],['numbers','Key numbers','textarea'],['decisions','Decisions made','textarea'],['next_actions','Next period commitments','textarea']
+ ],cols:['review_date','period','wins','misses'],search:['period','wins','misses','decisions']},
+ notes:{table:'notes',title:'Knowledge vault',singular:'note',desc:'Preserve ideas, decisions, plans and institutional knowledge in one searchable place.',icon:'▧',fields:[
+  ['title','Title','text',true],['category','Category','select',true,['Idea','Strategy','Decision','Research','Meeting notes','Process / SOP','Product specification','Other']],['tags','Tags (comma separated)','text'],['content','Content','textarea',true]
+ ],cols:['title','category','tags','updated_at'],search:['title','category','tags','content']}
+};
+const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-ZM',{day:'numeric',month:'short',year:'numeric'}):'—';
+function toast(msg,error=false){const h=$('#toastHost');h.innerHTML=`<div class="toast ${error?'error':''}">${esc(msg)}</div>`;setTimeout(()=>h.innerHTML='',3300)}
+function navHTML(){return NAV.map(group=>`<div class="sidehead">${group.head}</div>${group.items.map(([id,ic,label])=>`<button class="navbtn ${state.tab===id?'active':''}" data-tab="${id}"><span class="navico">${ic}</span>${label}</button>`).join('')}`).join('')}
+function mobileNav(){const items=[['overview','▦','Home'],['portfolio','◈','Businesses'],['finance','↗','Finance'],['tasks','✓','Tasks'],['vault','▧','Vault']];return `<div class="mobilebottom">${items.map(([id,ic,l])=>`<button class="${state.tab===id?'active':''}" data-tab="${id}"><b>${ic}</b>${l}</button>`).join('')}</div>`}
+function layout(){return `<header class="top"><div class="brand">AMAKA <span>CEO OS</span></div><div class="topright"><span class="userpill">${esc(state.user.email)}</span><button class="secondary small" id="refreshBtn">↻ Refresh</button><button class="small" id="logoutBtn">Sign out</button></div></header><div class="shell"><aside class="side">${navHTML()}<div class="notice">PRIVATE EXECUTIVE WORKSPACE<br>Owner access only. Keep financial records current and decisions documented.</div></aside><main id="main"></main></div>${mobileNav()}`}
+function pageHead(title,desc,action=''){return `<div class="pagehead"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${action?`<div class="actions">${action}</div>`:''}</div>`}
+function metric(label,value,note){return `<div class="card"><div class="metriclabel">${label}</div><div class="metric">${value}</div><div class="metricnote">${note||''}</div></div>`}
+function statusTag(s){let cls=['Won','Completed','Cleared','Active'].includes(s)?'good':['At risk','Blocked','Pending','Negotiation','Proposal sent'].includes(s)?'warn':['Lost','Cancelled','Void'].includes(s)?'bad':'';return `<span class="status ${cls}">${esc(s||'—')}</span>`}
+function businessName(id){return (state.cache.businesses||[]).find(x=>x.id===id)?.name||'—'}
+function projectName(id){return (state.cache.projects||[]).find(x=>x.id===id)?.name||'—'}
+async function loadTable(key){const m=META[key];let q=db.from(m.table).select('*').order('created_at',{ascending:false}).limit(500);const {data,error}=await q;if(error)throw error;state.cache[key]=data||[];return state.cache[key]}
+async function loadAll(){const keys=Object.keys(META);for(const k of keys){try{await loadTable(k)}catch(e){console.error(k,e);throw e}}const {data,error}=await db.from('owner_settings').select('*').maybeSingle();if(error)throw error;if(data)state.settings={...state.settings,...data};}
+function amountFor(rows,type,currency='ZMW'){return rows.filter(r=>r.type===type&&r.status==='Cleared'&&(r.currency||'ZMW')===currency).reduce((a,r)=>a+Number(r.amount||0),0)}
+function dashboard(){
+ const tx=state.cache.transactions||[],inc=amountFor(tx,'Income','ZMW'),exp=amountFor(tx,'Expense','ZMW'),net=inc-exp,incUSD=amountFor(tx,'Income','USD'),expUSD=amountFor(tx,'Expense','USD');
+ const open=(state.cache.leads||[]).filter(x=>!['Won','Lost'].includes(x.stage)).length;
+ const activeTasks=(state.cache.tasks||[]).filter(x=>!['Done','Cancelled'].includes(x.status));
+ const assets=(state.cache.assets||[]).filter(x=>x.record_type==='Asset'),liabs=(state.cache.assets||[]).filter(x=>x.record_type==='Liability');
+ const rate=Number(state.settings.zmw_per_usd||25);const netUSD=assets.reduce((a,x)=>a+(x.currency==='USD'?Number(x.value||0):Number(x.value||0)/rate),0)-liabs.reduce((a,x)=>a+(x.currency==='USD'?Number(x.value||0):Number(x.value||0)/rate),0);
+ const goal=state.cache.goals?.find(x=>/10.?m|million|net worth/i.test(x.title));
+ const recent=[...(state.cache.tasks||[]).filter(x=>x.status!=='Done').slice(0,4).map(x=>({label:x.title,meta:`Task · ${x.due_date||'No deadline'}`,tag:x.status})),...(state.cache.leads||[]).filter(x=>!['Won','Lost'].includes(x.stage)).slice(0,3).map(x=>({label:x.opportunity,meta:`${x.organization||x.name} · Follow up ${x.follow_up_date||'not set'}`,tag:x.stage}))].slice(0,6);
+ const last6=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);const ym=d.toISOString().slice(0,7);last6.push({ym,label:d.toLocaleDateString('en-US',{month:'short'}),income:tx.filter(t=>t.status==='Cleared'&&t.type==='Income'&&(t.currency||'ZMW')==='ZMW'&&(t.transaction_date||'').startsWith(ym)).reduce((a,t)=>a+Number(t.amount||0),0),expense:tx.filter(t=>t.status==='Cleared'&&t.type==='Expense'&&(t.currency||'ZMW')==='ZMW'&&(t.transaction_date||'').startsWith(ym)).reduce((a,t)=>a+Number(t.amount||0),0)});}
+ const max=Math.max(1,...last6.flatMap(x=>[x.income,x.expense]));
+ return `${pageHead('Executive overview','Your businesses, money, execution and opportunities in one view.',`<button id="quickTask">＋ Add task</button><button class="secondary" id="quickTx">＋ Record money</button>`)}
+ <div class="grid">${metric('Cleared income',fmt(inc),'ZMW · USD '+fmt(incUSD,'USD'))}${metric('Cleared expenses',fmt(exp),'ZMW · USD '+fmt(expUSD,'USD'))}${metric('Net cash movement',fmt(net),net>=0?'ZMW income less expenses':'ZMW expenses exceed income')}${metric('Open sales opportunities',open,'Leads not yet won or lost')}</div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><div class="flexbetween"><h3 class="sectiontitle">Cash flow · last six months</h3><span class="pill">Cleared only</span></div><div class="chart">${last6.map(x=>`<div class="barcol"><div class="barval">${Math.round(x.income)}</div><div style="display:flex;gap:3px;align-items:flex-end;height:125px;width:100%;justify-content:center"><div class="bar" title="Income ${x.income}" style="height:${Math.max(2,x.income/max*100)}%"></div><div class="bar" title="Expenses ${x.expense}" style="height:${Math.max(2,x.expense/max*100)}%;background:#d9b978"></div></div><div class="barlabel">${x.label}</div></div>`).join('')}</div><div class="tiny" style="margin-top:8px">Green: income · Gold: expenses. Chart shows ZMW transactions only. USD transactions are shown separately in the KPI cards.</div></div>
+ <div class="card"><h3 class="sectiontitle">Execution control</h3><div class="listitem flexbetween"><div><b>${activeTasks.length}</b><div class="tiny">Open tasks</div></div><button class="secondary small" data-tab="tasks">View tasks</button></div><div class="listitem flexbetween"><div><b>${(state.cache.projects||[]).filter(x=>!['Completed','Cancelled'].includes(x.status)).length}</b><div class="tiny">Active projects</div></div><button class="secondary small" data-tab="projects">View projects</button></div><div class="listitem flexbetween"><div><b>${(state.cache.team||[]).filter(x=>x.status==='Active').length}</b><div class="tiny">Active team members</div></div><button class="secondary small" data-tab="team">View team</button></div><div class="listitem flexbetween"><div><b>${(state.cache.goals||[]).filter(x=>x.status!=='Completed').length}</b><div class="tiny">Goals in progress</div></div><button class="secondary small" data-tab="wealth">View goals</button></div></div></div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><h3 class="sectiontitle">Priority queue</h3>${recent.length?recent.map(x=>`<div class="listitem"><div class="flexbetween"><b>${esc(x.label)}</b>${statusTag(x.tag)}</div><div class="tiny">${esc(x.meta)}</div></div>`).join(''):'<div class="empty">No open tasks or opportunities yet. Add your first action.</div>'}</div>
+ <div class="card"><h3 class="sectiontitle">Wealth position</h3><div class="metric">${fmt(netUSD,'USD')}</div><div class="muted">Indicative net worth · USD equivalent</div><div class="tiny" style="margin:10px 0">Currency conversion uses a temporary planning rate of K25 per USD. Update valuations and the rate in Settings before relying on this figure.</div><div class="progress"><span style="width:${Math.max(0,Math.min(100,netUSD/10000000*100))}%"></span></div><div class="flexbetween tiny" style="margin-top:7px"><span>Progress towards ${fmt(state.settings.target_usd,'USD')}</span><b>${(Math.max(0,netUSD)/Number(state.settings.target_usd||10000000)*100).toFixed(4)}%</b></div><button class="secondary small" style="margin-top:12px" data-tab="wealth">Open wealth tracker</button></div></div>`;
+}
+function wealthPage(){
+ const assets=state.cache.assets||[],a=assets.filter(x=>x.record_type==='Asset'),l=assets.filter(x=>x.record_type==='Liability');
+ const target=Number(state.settings.target_usd||10000000),rate=Number(state.settings.zmw_per_usd||25);
+ const usd=x=>Number(x.value||0)*(x.currency==='USD'?1:1/rate);
+ const av=a.reduce((s,x)=>s+usd(x),0),lv=l.reduce((s,x)=>s+usd(x),0),net=av-lv;
+ const pct=Math.max(0,Math.min(100,net/target*100));
+ return `${pageHead('Wealth & $10M target','Measure what you own, what you owe and the gap to your five-year ambition.',`<button data-add="assets">＋ Add asset / liability</button><button class="secondary" data-add="goals">＋ Add goal</button>`)}
+ <div class="grid">${metric('Assets',fmt(av,'USD'),'Indicative USD equivalent')}${metric('Liabilities',fmt(lv,'USD'),'Indicative USD equivalent')}${metric('Estimated net worth',fmt(net,'USD'),'Assets less liabilities')}${metric('Five-year target',fmt(target,'USD'),'User-selected ambition')}</div>
+ <div class="card" style="margin-top:14px"><div class="flexbetween"><h3 class="sectiontitle">Net-worth progress</h3><b>${pct.toFixed(4)}%</b></div><div class="progress"><span style="width:${pct}%"></span></div><div class="flexbetween tiny" style="margin-top:8px"><span>${fmt(net,'USD')} recorded</span><span>${fmt(state.settings.target_usd,'USD')} target</span></div><div class="notice">This is a planning tracker, not a verified valuation. ZMW amounts are converted at K${rate}/USD for illustration. Set the current exchange rate in Settings and update asset valuations regularly.</div></div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Assets & liabilities</h3>${tableHTML('assets')}</div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Strategic goals</h3>${tableHTML('goals')}</div>`;
+}
+function cell(key,row){const v=row[key];if(key==='business_id')return esc(businessName(v));if(key==='project_id')return esc(projectName(v));if(key==='amount'||key==='value'||key==='budget'||key==='monthly_cost')return esc(fmt(v,row.currency||'ZMW'));if(key==='progress')return `${Number(v||0)}%`;if(key.endsWith('_date'))return fmtDate(v);if(key==='website'&&v)return `<a href="${esc(v)}" target="_blank" rel="noopener">Open</a>`;if(key==='content'||key==='description'||key==='notes'||key==='wins')return esc(v||'').slice(0,70);return esc(v??'—')}
+function tableHTML(key){
+ const m=META[key];let rows=state.cache[key]||[];const term=state.search.trim().toLowerCase();if(term)rows=rows.filter(r=>m.search.some(k=>String(r[k]??'').toLowerCase().includes(term)));
+ if(!rows.length)return `<div class="empty">${term?'No matching records.':'No records yet. Use the add button to create your first '+m.singular+'.'}</div>`;
+ return `<div class="tablewrap"><table><thead><tr>${m.cols.map(c=>`<th>${esc(c.replaceAll('_',' '))}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${m.cols.map(c=>`<td>${c==='status'||c==='stage'?statusTag(r[c]):cell(c,r)}</td>`).join('')}<td><div class="rowactions"><button class="secondary" data-edit="${key}" data-id="${r.id}">Edit</button><button class="danger" data-delete="${key}" data-id="${r.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function modulePage(key){
+ const m=META[key];const add=`<button data-add="${key}">＋ Add ${m.singular}</button>`;
+ return `${pageHead(m.title,m.desc,add)}<div class="toolbar"><input id="searchRecords" placeholder="Search ${m.title.toLowerCase()}…" value="${esc(state.search)}"><button class="secondary small" id="clearSearch">Clear</button><span class="tiny">${(state.cache[key]||[]).length} records</span></div><div class="card">${tableHTML(key)}</div>`;
+}
+function reportsPage(){
+ const tx=state.cache.transactions||[];const income=amountFor(tx,'Income'),expense=amountFor(tx,'Expense');
+ const csvRows=[['Date','Type','Amount','Currency','Status','Category','Business','Counterparty','Reference','Notes'],...tx.map(x=>[x.transaction_date,x.type,x.amount,x.currency,x.status,x.category,businessName(x.business_id),x.counterparty,x.reference,x.notes])];
+ return `${pageHead('Reports & exports','Download your business records for accounting, analysis and backup.',`<button id="exportFinance">Export finance CSV</button><button class="secondary" id="exportBackup">Export full backup</button>`)}
+ <div class="grid">${metric('Income recorded',fmt(income),'ZMW · USD '+fmt(amountFor(tx,'Income','USD'),'USD'))}${metric('Expenses recorded',fmt(expense),'ZMW · USD '+fmt(amountFor(tx,'Expense','USD'),'USD'))}${metric('Transactions',tx.length,'All statuses')}${metric('Businesses',(state.cache.businesses||[]).length,'Portfolio records')}</div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Available reports</h3><div class="listitem flexbetween"><div><b>Finance ledger CSV</b><div class="tiny">Transactions with date, type, amount, currency, status and business.</div></div><button class="secondary small" id="exportFinance2">Download</button></div><div class="listitem flexbetween"><div><b>Full CEO OS JSON backup</b><div class="tiny">All current records across modules. Keep a copy somewhere secure.</div></div><button class="secondary small" id="exportBackup2">Download</button></div></div>
+ <div class="notice">Exports contain confidential business and financial information. Store them securely and do not share them publicly.</div>`;
+}
+function fieldHTML(key,field,record){const [name,label,type,required,opts]=field;let val=record?.[name]??(name==='transaction_date'||name==='review_date'||name==='valuation_date'?dateNow():name==='currency'?'ZMW':name==='status'&&key==='transactions'?'Pending':name==='status'&&key==='tasks'?'To do':'');
+ let input='';
+ if(type==='textarea')input=`<textarea name="${name}" ${required?'required':''}>${esc(val)}</textarea>`;
+ else if(type==='select')input=`<select name="${name}" ${required?'required':''}><option value="">Select…</option>${opts.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(type==='business'||type==='project'){let list=state.cache[type==='business'?'businesses':'projects']||[];input=`<select name="${name}"><option value="">Not linked</option>${list.map(o=>`<option value="${o.id}" ${val===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`}
+ else input=`<input name="${name}" type="${type}" value="${esc(val)}" ${required?'required':''} ${type==='number'?'step="0.01" min="0"':''}>`;
+ return `<div class="field ${type==='textarea'?'fullspan':''}"><label>${esc(label)}${required?' *':''}</label>${input}</div>`;
+}
+function openForm(key,record=null){
+ const m=META[key];if(!m)return;state.modal={key,record};
+ $('#modalHost')?.remove();
+ const div=document.createElement('div');div.id='modalHost';div.className='modalback';div.innerHTML=`<div class="modal"><div class="modalhead"><h2>${record?'Edit':'Add'} ${esc(m.singular)}</h2><button class="quiet" id="closeModal">✕</button></div><form id="recordForm"><div class="formgrid">${m.fields.map(f=>fieldHTML(key,f,record)).join('')}</div><div class="modalfoot"><button type="button" class="secondary" id="cancelModal">Cancel</button><button type="submit">${record?'Save changes':'Create record'}</button></div></form></div>`;
+ document.body.appendChild(div);$('#closeModal').onclick=closeForm;$('#cancelModal').onclick=closeForm;
+ $('#recordForm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){const [name,,type]=f;let v=fd.get(name);if(v===''||v===null)v=null;else if(type==='number')v=Number(v);payload[name]=v;}try{const q=record?db.from(m.table).update(payload).eq('id',record.id):db.from(m.table).insert(payload);const {error}=await q;if(error)throw error;closeForm();await loadAll();render();toast(record?'Changes saved':'Record created');}catch(err){toast(err.message||'Could not save record',true)}};
+}
+function closeForm(){state.modal=null;$('#modalHost')?.remove()}
+async function deleteRecord(key,id){if(!confirm('Delete this record permanently? This cannot be undone.'))return;try{const {error}=await db.from(META[key].table).delete().eq('id',id);if(error)throw error;await loadAll();render();toast('Record deleted')}catch(e){toast(e.message||'Delete failed',true)}}
+function vaultPage(){return `${pageHead('Knowledge vault','Your searchable memory: ideas, decisions, research, product specifications and operating procedures.',`<button data-add="notes">＋ Save a note</button>`)}<div class="toolbar"><input id="searchRecords" placeholder="Search your knowledge…" value="${esc(state.search)}"><button class="secondary small" id="clearSearch">Clear</button></div><div class="grid2">${(state.cache.notes||[]).filter(n=>!state.search||META.notes.search.some(k=>String(n[k]||'').toLowerCase().includes(state.search.toLowerCase()))).map(n=>`<div class="card"><div class="flexbetween"><span class="pill">${esc(n.category)}</span><span class="tiny">${fmtDate((n.updated_at||n.created_at||'').slice(0,10))}</span></div><h3>${esc(n.title)}</h3><div class="muted" style="white-space:pre-wrap;line-height:1.5">${esc((n.content||'').slice(0,450))}${(n.content||'').length>450?'…':''}</div><div class="flexbetween" style="margin-top:12px"><span class="tiny">${esc(n.tags||'')}</span><div class="rowactions"><button class="secondary" data-edit="notes" data-id="${n.id}">Edit</button><button class="danger" data-delete="notes" data-id="${n.id}">Delete</button></div></div></div>`).join('')||'<div class="card empty">No saved notes yet. Capture the first idea or decision.</div>'}</div>`}
+function reviewsPage(){return modulePage('reviews')}
+function settingsPage(){
+ return `${pageHead('Settings','Configure your wealth target, planning exchange rate and preferred reporting currency.')}
+ <div class="card"><h3 class="sectiontitle">Executive targets & currency</h3><form id="settingsForm">
+ <div class="formgrid">
+ <div class="field"><label>Five-year net-worth target (USD)</label><input name="target_usd" type="number" min="1" step="1" required value="${esc(state.settings.target_usd||10000000)}"></div>
+ <div class="field"><label>Planning exchange rate (ZMW per USD)</label><input name="zmw_per_usd" type="number" min="0.01" step="0.01" required value="${esc(state.settings.zmw_per_usd||25)}"></div>
+ <div class="field"><label>Preferred reporting currency</label><select name="base_currency"><option value="ZMW" ${state.settings.base_currency==='ZMW'?'selected':''}>Zambian Kwacha (ZMW)</option><option value="USD" ${state.settings.base_currency==='USD'?'selected':''}>US Dollar (USD)</option></select></div>
+ </div><div class="notice">The exchange rate is a manual planning assumption. It is not a live market quote. Your finance ledger keeps original currencies and the dashboard reports them separately.</div>
+ <div class="modalfoot"><button type="submit">Save settings</button></div></form></div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Account & data protection</h3><p class="muted">Signed in as <b>${esc(state.user.email)}</b></p><p class="tiny">CEO OS currently grants access only to the designated owner account. Staff accounts and granular employee permissions are not enabled in this first release.</p><button class="secondary" id="settingsExport">Download full data backup</button></div>`;
+}
+function render(){
+ const main=$('#main');if(!main)return;
+ if(state.tab==='overview')main.innerHTML=dashboard();
+ else if(state.tab==='wealth')main.innerHTML=wealthPage();
+ else if(state.tab==='reports')main.innerHTML=reportsPage();
+ else if(state.tab==='vault')main.innerHTML=vaultPage();
+ else if(state.tab==='settings')main.innerHTML=settingsPage();
+ else if(state.tab==='reviews')main.innerHTML=reviewsPage();
+ else main.innerHTML=modulePage(({portfolio:'businesses',finance:'transactions',sales:'leads'})[state.tab]||state.tab);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));
+ bindPage();
+}
+function bindPage(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.search='';render()});
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openForm(b.dataset.add));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const k=b.dataset.edit,r=(state.cache[k]||[]).find(x=>x.id===b.dataset.id);if(r)openForm(k,r)});
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(b.dataset.delete,b.dataset.id));
+ const s=$('#searchRecords');if(s)s.oninput=()=>{state.search=s.value;renderKeepSearch(s.value)};
+ const c=$('#clearSearch');if(c)c.onclick=()=>{state.search='';render()};
+ const qt=$('#quickTask');if(qt)qt.onclick=()=>openForm('tasks');
+ const qx=$('#quickTx');if(qx)qx.onclick=()=>openForm('transactions');
+ const ex=$('#exportFinance');if(ex)ex.onclick=()=>downloadFinance();
+ const ex2=$('#exportFinance2');if(ex2)ex2.onclick=()=>downloadFinance();
+ const eb=$('#exportBackup');if(eb)eb.onclick=()=>downloadBackup();
+ const eb2=$('#exportBackup2');if(eb2)eb2.onclick=()=>downloadBackup();
+ const se=$('#settingsExport');if(se)se.onclick=()=>downloadBackup();
+ const sf=$('#settingsForm');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf);const payload={owner_id:state.user.id,target_usd:Number(f.get('target_usd')),zmw_per_usd:Number(f.get('zmw_per_usd')),base_currency:f.get('base_currency')};try{const {error}=await db.from('owner_settings').upsert(payload,{onConflict:'owner_id'});if(error)throw error;state.settings={...state.settings,...payload};render();toast('Settings saved')}catch(err){toast(err.message||'Could not save settings',true)}};
+}
+function renderKeepSearch(value){const pos=$('#searchRecords')?.selectionStart;render();const el=$('#searchRecords');if(el){el.focus();el.setSelectionRange(pos,pos)}}
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadFinance(){const rows=[['Date','Type','Amount','Currency','Status','Category','Business','Counterparty','Reference','Notes'],...(state.cache.transactions||[]).map(x=>[x.transaction_date,x.type,x.amount,x.currency,x.status,x.category,businessName(x.business_id),x.counterparty,x.reference,x.notes])];download('amaka-ceo-finance.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv');}
+function downloadBackup(){download('amaka-ceo-os-backup-'+dateNow()+'.json',JSON.stringify({exported_at:new Date().toISOString(),owner:state.user.email,data:state.cache},null,2),'application/json')}
+async function refresh(){try{await loadAll();render();toast('Workspace refreshed')}catch(e){toast(e.message||'Refresh failed',true)}}
+function authView(){document.body.innerHTML=`<div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Executive headquarters</h1><p>Sign in with your existing Shamloko account. CEO OS uses the same secure login.</p><form id="loginForm"><label>Email address</label><input name="email" type="email" autocomplete="username" required value="${OWNER_EMAIL}"><label>Password</label><input name="password" type="password" autocomplete="current-password" required><button class="full" style="margin-top:16px">Sign in</button></form><div class="notice">Access is restricted to the authorized owner account. This application does not create a separate account.</div><div id="authMsg" class="tiny"></div></div></div>`;$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=e.target.querySelector('button');b.disabled=true;b.textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){$('#authMsg').textContent=error.message;b.disabled=false;b.textContent='Sign in'}else location.replace('https://kingamaka.github.io/Shamloko/CEO/index.html?v=20261213-authfix')}}
+function accessDenied(){document.body.innerHTML=`<div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Restricted workspace</h1><p>This account is signed in but is not authorized to access the CEO workspace.</p><button id="out" class="full">Sign out</button></div></div>`;$('#out').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.replace('https://kingamaka.github.io/Shamloko/CEO/index.html?v=20261213-authfix')}}
 async function boot(){
-  A.innerHTML='<div class="card">Checking your administrator access…</div>';
-  const {data:{session}}=await db.auth.getSession();
-  if(!session){A.innerHTML='<div class="card"><h3>Administrator sign-in required</h3><p class="sm">Sign in to SHAMLOKO with the account that has been granted administrator access, then return to this page.</p><a href="index.html" style="color:#164E3B;font-weight:700">Go to SHAMLOKO sign in</a></div>';return;}
-  const {error}=await db.rpc('admin_stats');
-  if(error){A.innerHTML='<div class="card"><h3>Admin access not enabled for this account</h3><p class="sm">Your account is signed in, but the database has not authorized it as an administrator. A four-digit code in this page cannot safely grant access to payment approvals or user records.</p><a href="index.html" style="color:#164E3B;font-weight:700">Return to SHAMLOKO</a></div>';return;}
-  show();
-}
-function show(){A.innerHTML=`<div class="admin-menu-wrap"><label for="adminMenu" class="sm" style="display:block;font-weight:700;margin:4px 0 6px">ADMIN MENU</label><select id="adminMenu" aria-label="Admin dashboard menu" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--t);font:inherit;font-weight:700;margin-bottom:10px">${TABS.map(t=>`<option value="${t}" ${t==tab?'selected':''}>${t}</option>`).join('')}</select></div><button id="adminSignOut" class="r">Sign out</button><button id="ceoDashboardBtn" class="g" type="button" style="display:block;width:100%;margin:10px 0 14px;padding:12px">CEO Dashboard</button><div id="v">Loading…</div><div class="disclaimer">Administrator access is verified by Supabase. Payment approvals and other administrative actions remain protected by database permissions. Revenue figures include only approved individual application payments and confirmed membership transactions; pending, rejected and simulated payments are excluded.</div>`;
-  $('#adminSignOut').onclick=async()=>{await db.auth.signOut();boot();};
-  $('#adminMenu').onchange=e=>{tab=e.target.value;show();};
-  $('#ceoDashboardBtn').onclick=()=>{window.location.href='https://kingamaka.github.io/Shamloko/CEO/index.html';};
-  ({Dashboard:dash,Users:users,Jobs:jobs,'Bulk Upload':bulkUpload,Payments:pays,Verification:verifs,Reports:reports})[tab]();}
-const act=async(p,msg)=>{if(msg&&!confirm(msg))return;const {error}=await p;error?alert(error.message):show();};
-function moneyBars(rows,key,value){
-  const max=Math.max(1,...rows.map(x=>N(x[value])));
-  return rows.map(x=>`<div class="br"><span>${esc(x[key])}</span><i style="width:${Math.max(0,N(x[value])/max*100)}%"></i><em>${K(x[value])}</em></div>`).join('')||'<div class="sm">No data yet</div>';
-}
-function revenueTransactions(rows,filter){
-  const filtered=(rows||[]).filter(r=>filter==='all'||r.category===filter);
-  if(!filtered.length)return '<div class="rev-empty">No confirmed transactions in this category yet.</div>';
-  return `<div class="rev-table-wrap"><table class="rev-table"><thead><tr><th>Paid</th><th>Customer / item</th><th>Category</th><th>Method / reference</th><th>Amount</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${r.paid_at?new Date(r.paid_at).toLocaleString(): '—'}</td><td><b>${esc(r.user_name)}</b><br><span class="sm">${esc(r.item_label)}</span></td><td>${esc(r.category_label)}</td><td>${esc(r.method)}<br><span class="sm">${esc(r.reference||'No reference')}</span></td><td class="amount">${K(r.amount_zmw)}</td></tr>`).join('')}</tbody></table></div>`;
-}
-function dailyRevenueChart(rows){
-  const max=Math.max(1,...rows.map(x=>N(x.total)));
-  return `<div class="rev-chart">${rows.map((r,i)=>{const h=Math.max(2,N(r.total)/max*100);const d=new Date(r.day+'T12:00:00');return `<div class="rev-bar-wrap" title="${esc(r.day)} · ${K(r.total)}"><div class="rev-bar" style="height:${h}%"></div><small>${i%5===0||i===rows.length-1?d.getDate():''}</small></div>`;}).join('')}</div><div class="rev-legend"><span><i class="rev-dot"></i>Daily confirmed revenue · last 30 days</span></div>`;
-}
-function monthlyRevenueChart(rows){
-  const max=Math.max(1,...rows.map(x=>N(x.total)));
-  return `<div class="rev-chart">${rows.map((r,i)=>{const h=Math.max(2,N(r.total)/max*100);const d=new Date(r.month+'-15T12:00:00');return `<div class="rev-bar-wrap" title="${esc(r.month)} · ${K(r.total)}"><div class="rev-bar" style="height:${h}%"></div><small>${d.toLocaleDateString(undefined,{month:'short'})}</small></div>`;}).join('')}</div><div class="rev-legend"><span><i class="rev-dot"></i>Monthly confirmed revenue · last 12 months</span></div>`;
-}
-async function dash(){
-  const [{data:d,error},{data:rev,error:revErr}]=await Promise.all([
-    db.rpc('admin_stats'),
-    db.rpc('admin_revenue_dashboard')
-  ]);
-  if(error)return $('#v').innerHTML=esc(error.message);
-  const s=rev?.summary||{};
-  const tx=rev?.transactions||[];
-  $('#v').innerHTML=`
-  <h3>Revenue overview</h3>
-  ${revErr?`<div class="card"><b>Revenue dashboard SQL is not installed yet.</b><p class="sm">${esc(revErr.message)}<br>Run the accompanying SHAMLOKO admin revenue SQL migration in Supabase, then refresh this page.</p></div>`:`
-  <div class="revenue-hero">
-    <div class="eyebrow">Total confirmed earnings</div>
-    <div class="total">${K(s.total)}</div>
-    <div class="hero-meta"><div><span>Today</span><b>${K(s.today)}</b></div><div><span>This month</span><b>${K(s.month)}</b></div><div><span>Confirmed payments</span><b>${N(s.count_total).toLocaleString()}</b></div></div>
-  </div>
-  <div class="revenue-grid" style="margin-top:10px">
-    <button class="rev-card" data-revenue="application"><span class="rev-label">Individual applications</span><strong>${K(s.applications)}</strong><small>${N(s.count_applications)} confirmed · K1 application fee</small></button>
-    <button class="rev-card" data-revenue="light"><span class="rev-label">Light memberships</span><strong>${K(s.light)}</strong><small>${N(s.count_light)} confirmed · K9.00 plan</small></button>
-    <button class="rev-card" data-revenue="pro"><span class="rev-label">Pro memberships</span><strong>${K(s.pro)}</strong><small>${N(s.count_pro)} confirmed · K19.99 plan</small></button>
-  </div>
-  ${N(s.other_membership)>0?`<div class="card sm">Other confirmed membership transactions: <b>${K(s.other_membership)}</b>. These are included in total earnings but are not classified as Light or Pro.</div>`:''}
-  <div class="card"><div class="rev-head"><b>Daily earnings</b><span class="sm">ZMW · Lusaka time</span></div>${dailyRevenueChart(rev.daily||[])}</div>
-  <div class="card"><div class="rev-head"><b>Monthly earnings</b><span class="sm">Last 12 months</span></div>${monthlyRevenueChart(rev.monthly||[])}</div>
-  <div class="card" id="revenueDetail"><div class="rev-head"><b>Recent confirmed transactions</b><span class="sm">Latest 250</span></div><div style="margin-top:10px">${revenueTransactions(tx,'all')}</div></div>
-  `}
-  <h3>Users</h3><div class="grid">${kp('Total users',d.users)}${kp('New (7 days)',d.users_7d)}${kp('New (30 days)',d.users_30d)}${kp('Verified',d.verified+' ('+pc(d.verified,d.users)+')')}${kp('Suspended',d.suspended)}</div>
-  <h3>Marketplace</h3><div class="grid">${kp('Jobs posted',d.jobs)}${kp('Active jobs',d.active_jobs)}${kp('Active value',K(d.active_value))}${kp('Completed',d.completed_jobs)}${kp('Completed value',K(d.completed_value))}${kp('Completion rate',pc(d.completed_jobs,d.jobs))}${kp('Cancelled',d.cancelled_jobs)}${kp('Expired',d.expired_jobs)}${kp('Official jobs',d.official_jobs)}${kp('Virtual jobs',d.virtual_jobs)}</div>
-  <h3>Engagement</h3><div class="grid">${kp('Applications',d.applications)}${kp('Applicants per job',d.jobs?(d.applications/d.jobs).toFixed(1):0)}${kp('Job views',d.views)}${kp('Comments',d.comments)}${kp('Likes',d.likes)}${kp('Saves',d.saves)}${kp('Messages',d.messages)}${kp('Searches',d.searches)}</div>
-  <h3>Platform activity and action needed</h3><div class="grid">${kp('Active plans',d.subs_active)}${kp('Paid conversion',pc(d.subs_active,d.users))}${kp('Payments to approve',d.pending_subs)}${kp('Verifications pending',d.pending_verif)}${kp('Open reports',d.open_reports)}</div>
-  <h3>Top 10 searches</h3><div class="card">${bars(d.top_searches,'term','n')}</div><h3>Top 10 most viewed jobs</h3><div class="card">${bars(d.top_viewed,'title','n')}</div>
-  <h3>Jobs by category</h3><div class="card">${bars(d.by_category,'name','n')}</div><h3>Opportunity value by category</h3><div class="card">${bars(d.by_category,'name','value',K)}</div>
-  <h3>Opportunity value by province</h3><div class="card">${bars(d.by_province,'name','value',K)}</div><h3>Users by province</h3><div class="card">${bars(d.users_by_province,'name','n')}</div>
-  <h3>Jobs per day (14 days)</h3><div class="card">${bars(d.jobs_per_day,'day','n')}</div><h3>Sign-ups per day (14 days)</h3><div class="card">${bars(d.signups_per_day,'day','n')}</div>`;
-  if(!revErr){
-    $('#v').querySelectorAll('[data-revenue]').forEach(b=>b.onclick=()=>{
-      const filter=b.dataset.revenue;
-      $('#v').querySelectorAll('[data-revenue]').forEach(x=>x.classList.toggle('selected',x===b));
-      const labels={application:'Individual application transactions',light:'Light membership transactions',pro:'Pro membership transactions'};
-      const detail=$('#revenueDetail');
-      detail.innerHTML=`<div class="rev-head"><b>${labels[filter]}</b><button class="alt" id="showAllRevenue">Show all</button></div><div style="margin-top:10px">${revenueTransactions(tx,filter)}</div>`;
-      $('#showAllRevenue').onclick=()=>{detail.innerHTML=`<div class="rev-head"><b>Recent confirmed transactions</b><span class="sm">Latest 250</span></div><div style="margin-top:10px">${revenueTransactions(tx,'all')}</div>`;$('#v').querySelectorAll('[data-revenue]').forEach(x=>x.classList.remove('selected'));};
-      detail.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  }
-}
-async function users(){
-  const {data}=await db.from('profiles').select('id,full_name,email,phone,verification_status,suspended,posts_created,applications_made,created_at').order('created_at',{ascending:false}).limit(300);
-  const draw=q=>{$('#ul').innerHTML=(data||[]).filter(u=>(u.full_name+(u.email||'')+(u.phone||'')).toLowerCase().includes(q)).map(u=>`<div class="card"><b>${esc(u.full_name)}</b> ${u.suspended?'<span class="sm">(suspended)</span>':''}<div class="sm">${esc(u.email||'')} · ${esc(u.phone||'')} · ${esc(u.verification_status)} · posts ${u.posts_created} · applications ${u.applications_made} · joined ${new Date(u.created_at).toLocaleDateString()}</div><button data-s="${u.id}" data-on="${!u.suspended}">${u.suspended?'Unsuspend':'Suspend'}</button> <button class="r" data-d="${u.id}">Delete user</button></div>`).join('');
-    A.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>act(db.rpc('admin_set_suspended',{p_user:b.dataset.s,p_on:b.dataset.on=='true'})));
-    A.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>act(db.rpc('admin_delete_user',{p_user:b.dataset.d}),'Permanently delete this user and all their jobs, applications and records? This cannot be undone.'));};
-  $('#v').innerHTML='<input id="uq" placeholder="Search users"><div id="ul"></div>';draw('');$('#uq').oninput=e=>draw(e.target.value.toLowerCase());
-}
-async function jobs(){
-  const {data}=await db.from('jobs').select('id,title,budget_zmw,status,classification,created_at,applicant_count,view_count,profiles!poster_id(full_name)').is('deleted_at',null).order('created_at',{ascending:false}).limit(200);
-  $('#v').innerHTML=(data||[]).map(j=>`<div class="card"><b>${esc(j.title)}</b> ${K(j.budget_zmw)}<div class="sm">${esc(j.status)} · ${esc(j.classification)} · by ${esc(j.profiles?.full_name)} · ${j.applicant_count} applicants · ${j.view_count} views · ${new Date(j.created_at).toLocaleDateString()}</div><button class="r" data-j="${j.id}">Delete post</button></div>`).join('')||'<div class="card sm">No jobs.</div>';
-  A.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>act(db.rpc('admin_delete_job',{p_job:b.dataset.j}),'Delete this post?'));
-}
-async function pays(){
-  const [{data:subs},{data:apps,error:appErr}]=await Promise.all([
-    db.from('subscription_requests').select('*,profiles!user_id(full_name,phone)').order('created_at',{ascending:false}).limit(100),
-    db.rpc('admin_list_application_payment_requests')
-  ]);
-  let html='<div class="card sm">Verify each transaction in your MTN or Airtel mobile money records before approving. Approving a K1 payment unlocks the application form for that applicant. Monthly membership approval activates the selected 30-day plan.</div><h3>Job application payments</h3>';
-  if(appErr)html+='<div class="card sm">Application payment queue: '+esc(appErr.message)+'. Run the SHAMLOKO payments SQL migration first.</div>';
-  html+=(apps||[]).map(r=>`<div class="card"><b>${esc(r.applicant_name||'SHAMLOKO member')}</b> · ${esc(r.job_title||'Job application')}<div class="big">K${Number(r.amount_zmw).toFixed(2)}</div><div class="sm">${esc(r.payment_type)} · ${esc(r.network)} · Transaction ID: <b>${esc(r.transaction_id)}</b> · ${esc(r.phone||'')} · ${new Date(r.created_at).toLocaleString()} · ${esc(r.status)}</div>${r.status=='pending'?`<button class="g" data-appapprove="${r.id}">Approve Payment</button> <button class="r" data-appreject="${r.id}">Reject</button>`:''}</div>`).join('')||'<div class="card sm">No job application payment requests.</div>';
-  html+='<h3>Monthly memberships</h3><div class="card sm">Light (plan ID: lite): K9.00 for 30 days and 20 applications. Pro (plan ID: pro): K19.99 for 30 days and unlimited applications.</div>'+(subs||[]).map(r=>`<div class="card"><b>${esc(r.profiles?.full_name)}</b> · ${esc(r.plan)}<div class="sm">Network: ${esc(r.network)} · Transaction ID: <b>${esc(r.reference)}</b> · ${esc(r.profiles?.phone||'')} · ${new Date(r.created_at).toLocaleString()} · ${esc(r.status)}</div>${r.status=='pending'?`<button class="g" data-a="${r.id}">Approve</button> <button class="r" data-r="${r.id}">Reject</button>`:''}</div>`).join('');
-  $('#v').innerHTML=html;
-  A.querySelectorAll('[data-appapprove]').forEach(b=>b.onclick=()=>{if(confirm('Verify the payment and submit this job application?'))act(db.rpc('admin_review_application_payment',{p_request:b.dataset.appapprove,p_approve:true}));});
-  A.querySelectorAll('[data-appreject]').forEach(b=>b.onclick=()=>{if(confirm('Reject this payment request?'))act(db.rpc('admin_review_application_payment',{p_request:b.dataset.appreject,p_approve:false}));});
-  A.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(db.rpc('admin_review_sub',{p_req:b.dataset.a,p_ok:true})));A.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>act(db.rpc('admin_review_sub',{p_req:b.dataset.r,p_ok:false})));
-}
-async function verifs(){
-  const {data}=await db.from('verification_requests').select('*,profiles!user_id(full_name)').order('created_at',{ascending:false}).limit(100);
-  $('#v').innerHTML=(data||[]).map(r=>`<div class="card"><b>${esc(r.profiles?.full_name)}</b> · ${esc(r.kind)} · ${esc(r.status)}<div class="sm">Number: ${esc(r.id_number)} · ${new Date(r.created_at).toLocaleDateString()}</div><button data-v="${esc(r.doc_path)}">View document</button> ${r.status=='pending'?`<button class="g" data-a="${r.id}">Approve</button> <button class="r" data-r="${r.id}">Reject</button>`:''}</div>`).join('')||'<div class="card sm">No requests.</div>';
-  A.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const {data:u}=await db.storage.from('verification').createSignedUrl(b.dataset.v,60);u&&window.open(u.signedUrl,'_blank');});
-  A.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(db.rpc('admin_review_verification',{p_req:b.dataset.a,p_ok:true})));A.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>act(db.rpc('admin_review_verification',{p_req:b.dataset.r,p_ok:false})));
+ const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+ if(!session){authView();return}
+ state.user=session.user;
+ if((session.user.email||'').toLowerCase()!==OWNER_EMAIL.toLowerCase()){accessDenied();return}
+ document.body.innerHTML=`<div id="root">${layout()}</div><div id="toastHost"></div><div id="modalHost"></div>`;
+ $('#logoutBtn').onclick=async()=>{const {error}=await db.auth.signOut();if(error){toast(error.message,true);return}location.replace('https://kingamaka.github.io/Shamloko/CEO/index.html?v=20261213-authfix')};
+ $('#refreshBtn').onclick=refresh;
+ await loadAll();render();
+ db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT')location.reload()});
 }
 
-// AI-assisted bulk vacancy upload. Extraction runs in a protected Supabase Edge Function;
-// publishing happens only after the administrator reviews and selects individual jobs.
-let bulkCategories=[],bulkDistricts=[],bulkDrafts=[];
-async function bulkUpload(){
-  $('#v').innerHTML=`<h3>AI bulk job upload</h3>
-    <div class="card"><b>Upload vacancy documents</b><p class="sm">Upload PDF, Word (.docx) or Excel (.xlsx/.xls) files. One document can contain several vacancies. AI will separate them and prepare editable drafts. Nothing is published during extraction.</p>
-    <input id="bulkFiles" type="file" accept=".pdf,.docx,.xlsx,.xls" multiple style="padding:8px;background:#fff">
-    <button class="g" id="bulkExtract">Extract vacancies with AI</button><div id="bulkStatus" class="sm" style="margin-top:8px"></div></div>
-    <div id="bulkReview"></div>`;
-  const [cats,dists]=await Promise.all([
-    db.from('categories').select('id,name').order('name'),
-    db.from('districts').select('id,name,province_id').order('name')
-  ]);
-  if(cats.error||dists.error){$('#bulkStatus').textContent='Could not load category/district reference lists: '+(cats.error?.message||dists.error?.message);return;}
-  bulkCategories=cats.data||[];bulkDistricts=dists.data||[];
-  $('#bulkExtract').onclick=extractBulkJobs;
-}
-async function extractBulkJobs(){
-  const files=[...($('#bulkFiles').files||[])],status=$('#bulkStatus'),btn=$('#bulkExtract');
-  if(!files.length){status.textContent='Choose at least one PDF, Word or Excel document first.';return;}
-  const allowed=/\.(pdf|docx|xlsx|xls)$/i;
-  const bad=files.find(f=>!allowed.test(f.name));if(bad){status.textContent='Unsupported file: '+bad.name+'. Use PDF, DOCX, XLSX or XLS.';return;}
-  if(files.some(f=>f.size>15*1024*1024)||files.reduce((n,f)=>n+f.size,0)>30*1024*1024){status.textContent='Files are too large. Maximum 15 MB per file and 30 MB total.';return;}
-  btn.disabled=true;btn.textContent='Extracting…';status.textContent='Reading documents and separating vacancies. This may take a moment.';
-  try{
-    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
-    const fd=new FormData();files.forEach(f=>fd.append('files',f,f.name));
-    fd.append('categories',JSON.stringify(bulkCategories));fd.append('districts',JSON.stringify(bulkDistricts));
-    const response=await fetch('https://arfsggndgyezukwuvmad.supabase.co/functions/v1/admin-bulk-job-extract',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor'},body:fd});
-    const payload=await response.json().catch(()=>({error:'The extraction service returned an unreadable response.'}));
-    if(!response.ok)throw new Error(payload.error||('Extraction failed ('+response.status+').'));
-    bulkDrafts=(payload.jobs||[]).map((j,i)=>({...j,_selected:true,_index:i}));
-    status.textContent=`AI found ${bulkDrafts.length} vacancy draft(s). Review every field and correct anything highlighted before publishing.`;
-    renderBulkReview();
-  }catch(e){status.textContent=e.message||'Could not extract these documents.';}
-  finally{btn.disabled=false;btn.textContent='Extract vacancies with AI';}
-}
-function bulkField(i,key,label,value,type='text',extra=''){
-  const val=value==null?'':String(value);
-  return `<label class="sm" style="display:block;margin-top:8px">${label}<input data-bi="${i}" data-field="${key}" type="${type}" value="${esc(val)}" ${extra} style="margin:3px 0"></label>`;
-}
-function renderBulkReview(){
-  const root=$('#bulkReview');if(!root)return;
-  if(!bulkDrafts.length){root.innerHTML='<div class="card sm">No vacancies were extracted.</div>';return;}
-  root.innerHTML=`<div class="card"><b>Review extracted vacancies</b><p class="sm">Select the jobs you want to publish. Red warnings indicate missing or uncertain information. Application fees, if found in the source, are shown for your reference only; the current jobs table has no application-fee field.</p><button class="alt" id="bulkSelectAll">Select all</button> <button class="alt" id="bulkSelectNone">Select none</button> <button class="g" id="bulkPublish">Publish selected jobs</button><span id="bulkPublishStatus" class="sm"></span></div>`+
-  bulkDrafts.map((j,i)=>{
-    const warnings=[...(j.missing_fields||[]).map(x=>'Missing: '+x),...(j.uncertain_fields||[]).map(x=>'Check: '+x)];
-    const catOptions='<option value="">Choose category</option>'+bulkCategories.map(c=>`<option value="${c.id}" ${String(j.category_id||'')===String(c.id)?'selected':''}>${esc(c.name)}</option>`).join('');
-    const distOptions='<option value="">Choose district</option>'+bulkDistricts.map(d=>`<option value="${d.id}" ${String(j.district_id||'')===String(d.id)?'selected':''}>${esc(d.name)}</option>`).join('');
-    const needs=j.arrangement==='physical';
-    return `<div class="card" data-bulk-card="${i}"><label style="display:flex;gap:8px;align-items:center"><input data-bi="${i}" data-field="_selected" type="checkbox" ${j._selected?'checked':''} style="width:auto;margin:0"><b>Vacancy ${i+1}</b></label>
-      ${warnings.length?`<div class="card" style="background:#fff2e9;border-color:#d99b72;color:#85451f"><b>Needs attention</b><div class="sm">${warnings.map(esc).join(' · ')}</div></div>`:'<div class="sm">No missing fields were flagged by AI. Still review before publishing.</div>'}
-      ${bulkField(i,'title','Job title',j.title,'text','maxlength="120"')}
-      <label class="sm" style="display:block;margin-top:8px">Description<textarea data-bi="${i}" data-field="description" rows="4" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px">${esc(j.description||'')}</textarea></label>
-      <label class="sm" style="display:block;margin-top:8px">Requirements (optional)<textarea data-bi="${i}" data-field="requirements" rows="3" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px">${esc(j.requirements||'')}</textarea></label>
-      ${bulkField(i,'budget_zmw','Budget / salary (ZMW)',j.budget_zmw,'number','min="0.01" step="0.01"')}
-      <label class="sm" style="display:block;margin-top:8px">Category<select data-bi="${i}" data-field="category_id" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px">${catOptions}</select></label>
-      <label class="sm" style="display:block;margin-top:8px">Opportunity type<select data-bi="${i}" data-field="opportunity_type" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px"><option value="">Choose type</option>${['one_time','recurring','temporary','permanent','freelance','contract'].map(x=>`<option ${j.opportunity_type===x?'selected':''} value="${x}">${x.replace('_',' ')}</option>`).join('')}</select></label>
-      <label class="sm" style="display:block;margin-top:8px">Arrangement<select data-bi="${i}" data-field="arrangement" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px"><option value="">Choose arrangement</option><option value="physical" ${j.arrangement==='physical'?'selected':''}>Physical</option><option value="virtual" ${j.arrangement==='virtual'?'selected':''}>Virtual</option></select></label>
-      <label class="sm" style="display:block;margin-top:8px">District (required for physical jobs)<select data-bi="${i}" data-field="district_id" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px">${distOptions}</select></label>
-      ${bulkField(i,'location_detail','More specific location (optional)',j.location_detail)}
-      <label class="sm" style="display:block;margin-top:8px">Payment type<select data-bi="${i}" data-field="payment_type" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px">${['per_task','hourly','daily','weekly','monthly','milestone'].map(x=>`<option value="${x}" ${j.payment_type===x?'selected':''}>${x.replace('_',' ')}</option>`).join('')}</select></label>
-      ${bulkField(i,'positions_needed','Number of people needed',j.positions_needed||j.workers_needed||1,'number','min="1" max="500" step="1"')}
-      ${bulkField(i,'deadline','Application deadline',j.deadline,'date')}
-      ${bulkField(i,'start_date','Start date (optional)',j.start_date,'date')}
-      ${bulkField(i,'completion_date','Completion date (optional)',j.completion_date,'date')}
-      <label class="sm" style="display:block;margin-top:8px">Classification<select data-bi="${i}" data-field="classification" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px"><option value="unofficial" ${j.classification!=='official'?'selected':''}>Unofficial</option><option value="official" ${j.classification==='official'?'selected':''}>Official</option></select></label>
-      <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-bi="${i}" data-field="negotiable" type="checkbox" ${j.negotiable?'checked':''} style="width:auto;margin:0"> Budget is negotiable</label>
-      ${j.employer_name?`<div class="sm" style="margin-top:8px">Employer in source: <b>${esc(j.employer_name)}</b></div>`:''}
-      ${j.application_fee_note?`<div class="card sm"><b>Application fee mentioned in source:</b> ${esc(j.application_fee_note)}<br>This is not saved as salary or job budget.</div>`:''}
-      ${j.source_excerpt?`<details class="sm"><summary>Source excerpt</summary><p>${esc(j.source_excerpt)}</p></details>`:''}
-      <div class="sm">Source: ${esc(j.source_file||'Uploaded document')}</div></div>`;
-  }).join('');
-  root.querySelectorAll('[data-bi]').forEach(el=>el.addEventListener('change',()=>{
-    const i=Number(el.dataset.bi),key=el.dataset.field;
-    bulkDrafts[i][key]=key==='_selected'?el.checked:(key==='negotiable'?el.checked:el.value);
-    if(key==='arrangement'){renderBulkReview();}
-  }));
-  $('#bulkSelectAll').onclick=()=>{bulkDrafts.forEach(x=>x._selected=true);renderBulkReview();};
-  $('#bulkSelectNone').onclick=()=>{bulkDrafts.forEach(x=>x._selected=false);renderBulkReview();};
-  $('#bulkPublish').onclick=publishBulkJobs;
-}
-async function publishBulkJobs(){
-  const chosen=bulkDrafts.filter(j=>j._selected),out=$('#bulkPublishStatus'),btn=$('#bulkPublish');
-  if(!chosen.length){out.textContent='Select at least one vacancy.';return;}
-  const errors=[];
-  chosen.forEach((j,n)=>{
-    const i=j._index;const title=String(j.title||'').trim();
-    if(title.length<5||title.length>120)errors.push(`Vacancy ${n+1}: title must be 5–120 characters.`);
-    if(!String(j.description||'').trim())errors.push(`Vacancy ${n+1}: description is required.`);
-    if(!(Number(j.budget_zmw)>0))errors.push(`Vacancy ${n+1}: enter a budget/salary greater than zero.`);
-    if(!j.category_id)errors.push(`Vacancy ${n+1}: choose a category.`);
-    if(!['physical','virtual'].includes(j.arrangement))errors.push(`Vacancy ${n+1}: choose physical or virtual.`);
-    if(j.arrangement==='physical'&&!j.district_id)errors.push(`Vacancy ${n+1}: choose a district for this physical job.`);
-    if(!['one_time','recurring','temporary','permanent','freelance','contract'].includes(j.opportunity_type))errors.push(`Vacancy ${n+1}: choose a valid opportunity type.`);
-    if(!['per_task','hourly','daily','weekly','monthly','milestone'].includes(j.payment_type||'per_task'))errors.push(`Vacancy ${n+1}: choose a valid payment type.`);
-    const count=Number(j.positions_needed||j.workers_needed||1);if(!Number.isInteger(count)||count<1||count>500)errors.push(`Vacancy ${n+1}: people needed must be between 1 and 500.`);
-    if(!j.deadline||new Date(j.deadline+'T23:59:59')<new Date())errors.push(`Vacancy ${n+1}: enter a future application deadline.`);
-  });
-  if(errors.length){out.textContent=errors.slice(0,5).join(' ')+(errors.length>5?` Plus ${errors.length-5} more issue(s).`: '');return;}
-  if(!confirm(`Publish ${chosen.length} selected job(s) under your administrator account? This will make them live on SHAMLOKO.`))return;
-  btn.disabled=true;btn.textContent='Publishing…';let done=0;const failed=[];
-  try{
-    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Your session has expired. Sign in again.');
-    for(const j of chosen){
-      const count=Number(j.positions_needed||j.workers_needed||1);
-      const payload={poster_id:session.user.id,title:String(j.title).trim(),description:String(j.description).trim(),requirements:String(j.requirements||'').trim()||null,category_id:Number(j.category_id),budget_zmw:Number(j.budget_zmw),negotiable:!!j.negotiable,opportunity_type:j.opportunity_type,arrangement:j.arrangement,payment_type:j.payment_type||'per_task',district_id:j.arrangement==='virtual'?null:Number(j.district_id),location_detail:String(j.location_detail||'').trim()||null,workers_needed:count,positions_needed:count,deadline:new Date(j.deadline+'T23:59:59').toISOString(),start_date:j.start_date||null,completion_date:j.completion_date||null,classification:j.classification==='official'?'official':'unofficial',status:'applications_open'};
-      const {error}=await db.from('jobs').insert(payload);if(error)failed.push(`${j.title}: ${error.message}`);else done++;
-    }
-    const summary=`Published ${done} of ${chosen.length} selected job(s).`+(failed.length?' Failed: '+failed.join(' | '):'');
-    $('#bulkStatus').textContent=summary;
-    if(done){bulkDrafts=bulkDrafts.filter(j=>!j._selected||failed.some(x=>x.startsWith(j.title+':')));renderBulkReview();const nextStatus=$('#bulkPublishStatus');if(nextStatus)nextStatus.textContent=summary;}else out.textContent=summary;
-  }catch(e){out.textContent=e.message||'Publishing failed.';}
-  finally{btn.disabled=false;btn.textContent='Publish selected jobs';}
-}
-
-async function reports(){
-  const {data}=await db.from('reports').select('*,jobs(id,title),profiles!reporter_id(full_name)').order('created_at',{ascending:false}).limit(100);
-  $('#v').innerHTML=(data||[]).map(r=>`<div class="card"><b>${esc(r.jobs?.title||'(deleted job)')}</b> · ${esc(r.status)}<div class="sm">Reported by ${esc(r.profiles?.full_name)}: ${esc(r.reason)}</div>${r.status=='open'?`${r.jobs?`<button class="r" data-j="${r.jobs.id}">Delete post</button> `:''}<button data-x="${r.id}">Mark resolved</button>`:''}</div>`).join('')||'<div class="card sm">No reports.</div>';
-  A.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>act(db.rpc('admin_delete_job',{p_job:b.dataset.j}),'Delete this post?'));A.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>act(db.rpc('admin_resolve_report',{p_id:b.dataset.x})));
-}
-boot();
-</script></body></html>
+boot().catch(e=>{console.error(e);document.body.innerHTML=`<div class="authwrap"><div class="authcard"><h1>CEO OS could not start</h1><p>${esc(e.message||'Unknown error')}</p><p class="tiny">Check that the ceo schema SQL has been installed and exposed in Supabase.</p><button onclick="location.reload()">Retry</button></div></div>`});
+})();
+</script>
+</body>
+</html>
