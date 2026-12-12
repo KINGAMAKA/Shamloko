@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c32">
+<title>Amaka CEO OS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#172923;--muted:#6d7b75;--line:#e2e9e5;--bg:#f4f7f5;--card:#fff;--green:#176b50;--green2:#e8f3ed;--gold:#c39a4a;--red:#b64d4d;--shadow:0 8px 28px #173b2d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:#fff;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#fff;color:var(--green);border:1px solid var(--line)}.danger{background:#fff1f0;color:var(--red);border:1px solid #f2d6d3}.quiet{background:transparent;color:var(--muted);padding:8px}.small{font-size:12px;padding:7px 10px}.full{width:100%}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#77a992;box-shadow:0 0 0 3px #176b5014}textarea{min-height:90px;resize:vertical}label{display:block;color:#52645c;font-size:12px;font-weight:700;margin:10px 0 5px}
+.top{height:62px;background:#123c32;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #102c241c}.brand{font-weight:900;letter-spacing:.7px;font-size:16px}.brand span{color:#e2c17e}.topright{display:flex;align-items:center;gap:10px}.userpill{font-size:12px;color:#d7e7df;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1440px;margin:auto;min-height:calc(100vh - 62px)}
+.side{padding:20px 12px;border-right:1px solid var(--line);background:#fbfcfb;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}.sidehead{font-size:10px;color:#8b9892;font-weight:800;letter-spacing:1.3px;padding:12px 12px 7px}.navbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#53645c;padding:11px 12px;border-radius:10px;margin:2px 0;font-weight:650}.navbtn.active{background:var(--green2);color:var(--green)}.navico{width:20px;text-align:center;font-size:16px}
+main{padding:24px;min-width:0}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}.pagehead h1{margin:0;font-size:25px;letter-spacing:-.5px}.sub{color:var(--muted);margin-top:5px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0}.metriclabel{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:25px;font-weight:850;letter-spacing:-.7px;margin:7px 0 4px}.metricnote{font-size:11px;color:var(--muted)}.sectiontitle{font-size:15px;font-weight:800;margin:0 0 12px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:270px}.toolbar select{max-width:190px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #edf1ee;font-size:12px;vertical-align:middle}th{background:#f8faf8;color:#718078;font-size:10px;text-transform:uppercase;letter-spacing:.6px;position:sticky;top:0}tr:last-child td{border-bottom:0}.status{display:inline-flex;padding:4px 8px;border-radius:30px;background:#eef3ef;color:#4b6257;font-size:10px;font-weight:750}.status.good{background:#e6f5ec;color:#207247}.status.warn{background:#fff4df;color:#8b641d}.status.bad{background:#ffeded;color:#a13d3d}.rowactions{display:flex;gap:5px;white-space:nowrap}.rowactions button{font-size:10px;padding:6px 8px}.empty{padding:30px;text-align:center;color:var(--muted)}.progress{height:8px;background:#edf2ee;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}.listitem{padding:12px 0;border-bottom:1px solid #edf1ee}.listitem:last-child{border:0}.flexbetween{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f0f4f1;color:#5d7066;font-size:10px;font-weight:700}
+.modalback{position:fixed;inset:0;background:#10251fc2;display:flex;align-items:center;justify-content:center;padding:15px;z-index:50}.modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:17px;padding:20px;box-shadow:0 25px 80px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.modalhead h2{font-size:18px;margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field.fullspan{grid-column:1/-1}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#173d31;color:#fff;padding:11px 16px;border-radius:12px;z-index:80;box-shadow:var(--shadow);max-width:90vw}.toast.error{background:#963d3d}
+.authwrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#eaf2ed,#f7f8f5)}.authcard{background:#fff;width:min(430px,100%);padding:28px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px #193b2d13}.authcard h1{margin:0 0 6px;font-size:25px}.authcard p{color:var(--muted);line-height:1.5}.authlogo{font-weight:900;color:var(--green);letter-spacing:1px;margin-bottom:22px}
+.chart{height:185px;display:flex;align-items:flex-end;gap:9px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}.bar{width:100%;max-width:38px;background:#77a992;border-radius:6px 6px 0 0;min-height:2px}.barlabel{font-size:9px;color:var(--muted);white-space:nowrap}.barval{font-size:9px;color:#4c6156}
+.mobilebottom{display:none}.notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f0dfb8;color:#765b25;font-size:12px;line-height:1.5;margin:12px 0}.greenbox{background:#eef7f1;border:1px solid #d8eade;border-radius:12px;padding:13px}.linkbtn{background:none;color:var(--green);padding:0;font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:18px}}
+@media(max-width:650px){.top{height:56px;padding:0 13px}.shell{display:block;min-height:calc(100vh - 56px)}.side{display:none}main{padding:16px 13px 88px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid2{grid-template-columns:1fr}.card{padding:13px}.metric{font-size:21px}.pagehead{display:block}.pagehead .actions{margin-top:12px}.pagehead h1{font-size:22px}.userpill{display:none}.mobilebottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:25;justify-content:space-around;padding:6px 3px calc(6px + env(safe-area-inset-bottom))}.mobilebottom button{background:transparent;color:#62736a;padding:7px 4px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}.mobilebottom button.active{color:var(--green)}.mobilebottom b{font-size:17px}.formgrid{grid-template-columns:1fr}.field.fullspan{grid-column:auto}.toolbar input,.toolbar select{max-width:none;flex:1;min-width:130px}.modal{padding:16px}.topright button{padding:8px}.chart{gap:4px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Executive headquarters</h1><p>Connecting to your secure workspace…</p></div></div></div>
+<div id="toastHost"></div>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL='https://arfsggndgyezukwuvmad.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor';
+const OWNER_EMAIL='adminamaka@gmail.com';
+const authStorage={
+ getItem:k=>{const pref=localStorage.getItem('shamloko_remember');if(pref==='0')return sessionStorage.getItem(k);return localStorage.getItem(k)||sessionStorage.getItem(k);},
+ setItem:(k,v)=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;store.setItem(k,v);},
+ removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);}
+};
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{db:{schema:'ceo'},auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,c='ZMW')=>{let v=Number(n||0);return (c==='USD'?'$':'K')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const dateNow=()=>new Date().toISOString().slice(0,10);
+const state={user:null,tab:'overview',cache:{},search:'',modal:null,editing:null,settings:{target_usd:10000000,base_currency:'ZMW',zmw_per_usd:25}};
+const NAV=[
+ {head:'EXECUTIVE',items:[['overview','▦','Overview'],['portfolio','◈','Business portfolio'],['finance','↗','Finance'],['wealth','◆','Wealth & $10M target']]},
+ {head:'OPERATIONS',items:[['projects','▤','Projects'],['tasks','✓','Tasks'],['sales','◎','Sales pipeline'],['team','♙','Team & hiring']]},
+ {head:'LEADERSHIP',items:[['reviews','◷','CEO reviews'],['vault','▧','Knowledge vault'],['reports','▥','Reports & exports'],['settings','⚙','Settings']]}
+];
+const META={
+ businesses:{table:'businesses',title:'Business portfolio',singular:'business',desc:'Your companies, ventures and commercial assets.',icon:'◈',fields:[
+  ['name','Business / venture','text',true],['category','Category','select',true,['Technology','Construction','Entertainment','Education','AI / Research','Music','Other']],['status','Operating status','select',true,['Idea','Building','Pilot','Operating','Paused','Exited']],['website','Website','url'],['monthly_target','Monthly revenue target','number'],['description','Description','textarea'],['notes','Notes','textarea']
+ ],cols:['name','category','status','website'],search:['name','category','description']},
+ transactions:{table:'transactions',title:'Finance ledger',singular:'transaction',desc:'Record income, expenses and outstanding items. Cleared records drive cash-flow totals.',icon:'↗',fields:[
+  ['type','Type','select',true,['Income','Expense']],['amount','Amount','number',true],['currency','Currency','select',true,['ZMW','USD']],['status','Status','select',true,['Cleared','Pending','Void']],['transaction_date','Date','date',true],['business_id','Business','business'],['category','Category','select',false,['Sales','Contract','Sponsorship','Subscription','Materials','Payroll','Transport','Marketing','Software','Operations','Investment','Other']],['counterparty','Customer / supplier','text'],['reference','Reference / receipt','text'],['notes','Notes','textarea']
+ ],cols:['type','amount','currency','status','transaction_date','category','counterparty'],search:['type','category','counterparty','reference','notes']},
+ goals:{table:'goals',title:'Strategic goals',singular:'goal',desc:'Track measurable outcomes and deadlines.',icon:'◎',fields:[
+  ['title','Goal','text',true],['description','Description','textarea'],['target_value','Target value','number'],['current_value','Current value','number'],['unit','Unit (K, USD, users, etc.)','text'],['due_date','Target date','date'],['status','Status','select',true,['Not started','In progress','At risk','Completed','Paused']],['priority','Priority','select',true,['Critical','High','Medium','Low']]
+ ],cols:['title','current_value','target_value','unit','due_date','status','priority'],search:['title','description','status']},
+ projects:{table:'projects',title:'Projects',singular:'project',desc:'Manage product launches, contracts, events and strategic initiatives.',icon:'▤',fields:[
+  ['name','Project name','text',true],['business_id','Business','business'],['description','Description','textarea'],['status','Status','select',true,['Planning','In progress','Blocked','On hold','Completed','Cancelled']],['priority','Priority','select',true,['Critical','High','Medium','Low']],['progress','Progress %','number'],['start_date','Start date','date'],['due_date','Deadline','date'],['budget','Budget','number'],['currency','Currency','select',true,['ZMW','USD']]
+ ],cols:['name','status','priority','progress','due_date','budget','currency'],search:['name','description','status']},
+ tasks:{table:'tasks',title:'Tasks & execution',singular:'task',desc:'Turn priorities into assigned work with deadlines and accountability.',icon:'✓',fields:[
+  ['title','Task','text',true],['project_id','Project','project'],['business_id','Business','business'],['assigned_to','Assigned to','text'],['description','Details','textarea'],['status','Status','select',true,['To do','In progress','Waiting','Done','Cancelled']],['priority','Priority','select',true,['Critical','High','Medium','Low']],['due_date','Due date','date'],['estimated_hours','Estimated hours','number'],['actual_hours','Actual hours','number']
+ ],cols:['title','assigned_to','status','priority','due_date','project_id'],search:['title','assigned_to','description','status']},
+ leads:{table:'leads',title:'Sales pipeline',singular:'opportunity',desc:'Track customers, sponsors, investors, contracts and partnership opportunities.',icon:'◎',fields:[
+  ['name','Contact / decision-maker','text',true],['organization','Organization','text'],['business_id','Business','business'],['opportunity','Opportunity','text',true],['contact','Phone / WhatsApp','text'],['email','Email','email'],['value','Potential value','number'],['currency','Currency','select',true,['ZMW','USD']],['stage','Stage','select',true,['New','Contacted','Meeting','Proposal sent','Negotiation','Won','Lost']],['next_action','Next action','text'],['follow_up_date','Follow-up date','date'],['notes','Notes','textarea']
+ ],cols:['name','organization','opportunity','value','currency','stage','follow_up_date'],search:['name','organization','opportunity','contact','email','stage']},
+ team:{table:'team_members',title:'Team & hiring',singular:'team member',desc:'Build the organization: people, roles, recruitment and employment costs.',icon:'♙',fields:[
+  ['full_name','Full name','text',true],['role_title','Role / position','text',true],['email','Email','email'],['phone','Phone','text'],['employment_type','Engagement','select',true,['Employee','Contractor','Consultant','Intern','Candidate']],['status','Status','select',true,['Planned','Recruiting','Active','On leave','Exited']],['monthly_cost','Monthly cost','number'],['currency','Currency','select',true,['ZMW','USD']],['skills','Skills / strengths','textarea'],['notes','Notes','textarea']
+ ],cols:['full_name','role_title','employment_type','status','monthly_cost','currency'],search:['full_name','role_title','email','skills']},
+ assets:{table:'assets_liabilities',title:'Wealth tracker',singular:'asset / liability',desc:'Record business and personal assets and liabilities. Values are manually entered and are not bank balances.',icon:'◆',fields:[
+  ['record_type','Record type','select',true,['Asset','Liability']],['name','Asset / liability name','text',true],['value','Current estimated value','number',true],['currency','Currency','select',true,['USD','ZMW']],['business_id','Related business','business'],['valuation_date','Valuation date','date'],['notes','Notes','textarea']
+ ],cols:['record_type','name','value','currency','valuation_date','business_id'],search:['record_type','name','notes']},
+ reviews:{table:'reviews',title:'CEO reviews',singular:'review',desc:'Record weekly wins, misses, financial results and next-week commitments.',icon:'◷',fields:[
+  ['review_date','Review date','date',true],['period','Period','select',true,['Weekly','Monthly','Quarterly']],['wins','Wins / progress','textarea',true],['misses','What did not happen?','textarea'],['numbers','Key numbers','textarea'],['decisions','Decisions made','textarea'],['next_actions','Next period commitments','textarea']
+ ],cols:['review_date','period','wins','misses'],search:['period','wins','misses','decisions']},
+ notes:{table:'notes',title:'Knowledge vault',singular:'note',desc:'Preserve ideas, decisions, plans and institutional knowledge in one searchable place.',icon:'▧',fields:[
+  ['title','Title','text',true],['category','Category','select',true,['Idea','Strategy','Decision','Research','Meeting notes','Process / SOP','Product specification','Other']],['tags','Tags (comma separated)','text'],['content','Content','textarea',true]
+ ],cols:['title','category','tags','updated_at'],search:['title','category','tags','content']}
+};
+const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-ZM',{day:'numeric',month:'short',year:'numeric'}):'—';
+function toast(msg,error=false){const h=$('#toastHost');h.innerHTML=`<div class="toast ${error?'error':''}">${esc(msg)}</div>`;setTimeout(()=>h.innerHTML='',3300)}
+function navHTML(){return NAV.map(group=>`<div class="sidehead">${group.head}</div>${group.items.map(([id,ic,label])=>`<button class="navbtn ${state.tab===id?'active':''}" data-tab="${id}"><span class="navico">${ic}</span>${label}</button>`).join('')}`).join('')}
+function mobileNav(){const items=[['overview','▦','Home'],['portfolio','◈','Businesses'],['finance','↗','Finance'],['tasks','✓','Tasks'],['vault','▧','Vault']];return `<div class="mobilebottom">${items.map(([id,ic,l])=>`<button class="${state.tab===id?'active':''}" data-tab="${id}"><b>${ic}</b>${l}</button>`).join('')}</div>`}
+function layout(){return `<header class="top"><div class="brand">AMAKA <span>CEO OS</span></div><div class="topright"><span class="userpill">${esc(state.user.email)}</span><button class="secondary small" id="refreshBtn">↻ Refresh</button><button class="small" id="logoutBtn">Sign out</button></div></header><div class="shell"><aside class="side">${navHTML()}<div class="notice">PRIVATE EXECUTIVE WORKSPACE<br>Owner access only. Keep financial records current and decisions documented.</div></aside><main id="main"></main></div>${mobileNav()}`}
+function pageHead(title,desc,action=''){return `<div class="pagehead"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${action?`<div class="actions">${action}</div>`:''}</div>`}
+function metric(label,value,note){return `<div class="card"><div class="metriclabel">${label}</div><div class="metric">${value}</div><div class="metricnote">${note||''}</div></div>`}
+function statusTag(s){let cls=['Won','Completed','Cleared','Active'].includes(s)?'good':['At risk','Blocked','Pending','Negotiation','Proposal sent'].includes(s)?'warn':['Lost','Cancelled','Void'].includes(s)?'bad':'';return `<span class="status ${cls}">${esc(s||'—')}</span>`}
+function businessName(id){return (state.cache.businesses||[]).find(x=>x.id===id)?.name||'—'}
+function projectName(id){return (state.cache.projects||[]).find(x=>x.id===id)?.name||'—'}
+async function loadTable(key){const m=META[key];let q=db.from(m.table).select('*').order('created_at',{ascending:false}).limit(500);const {data,error}=await q;if(error)throw error;state.cache[key]=data||[];return state.cache[key]}
+async function loadAll(){const keys=Object.keys(META);for(const k of keys){try{await loadTable(k)}catch(e){console.error(k,e);throw e}}const {data,error}=await db.from('owner_settings').select('*').maybeSingle();if(error)throw error;if(data)state.settings={...state.settings,...data};}
+function amountFor(rows,type,currency='ZMW'){return rows.filter(r=>r.type===type&&r.status==='Cleared'&&(r.currency||'ZMW')===currency).reduce((a,r)=>a+Number(r.amount||0),0)}
+function dashboard(){
+ const tx=state.cache.transactions||[],inc=amountFor(tx,'Income','ZMW'),exp=amountFor(tx,'Expense','ZMW'),net=inc-exp,incUSD=amountFor(tx,'Income','USD'),expUSD=amountFor(tx,'Expense','USD');
+ const open=(state.cache.leads||[]).filter(x=>!['Won','Lost'].includes(x.stage)).length;
+ const activeTasks=(state.cache.tasks||[]).filter(x=>!['Done','Cancelled'].includes(x.status));
+ const assets=(state.cache.assets||[]).filter(x=>x.record_type==='Asset'),liabs=(state.cache.assets||[]).filter(x=>x.record_type==='Liability');
+ const rate=Number(state.settings.zmw_per_usd||25);const netUSD=assets.reduce((a,x)=>a+(x.currency==='USD'?Number(x.value||0):Number(x.value||0)/rate),0)-liabs.reduce((a,x)=>a+(x.currency==='USD'?Number(x.value||0):Number(x.value||0)/rate),0);
+ const goal=state.cache.goals?.find(x=>/10.?m|million|net worth/i.test(x.title));
+ const recent=[...(state.cache.tasks||[]).filter(x=>x.status!=='Done').slice(0,4).map(x=>({label:x.title,meta:`Task · ${x.due_date||'No deadline'}`,tag:x.status})),...(state.cache.leads||[]).filter(x=>!['Won','Lost'].includes(x.stage)).slice(0,3).map(x=>({label:x.opportunity,meta:`${x.organization||x.name} · Follow up ${x.follow_up_date||'not set'}`,tag:x.stage}))].slice(0,6);
+ const last6=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);const ym=d.toISOString().slice(0,7);last6.push({ym,label:d.toLocaleDateString('en-US',{month:'short'}),income:tx.filter(t=>t.status==='Cleared'&&t.type==='Income'&&(t.currency||'ZMW')==='ZMW'&&(t.transaction_date||'').startsWith(ym)).reduce((a,t)=>a+Number(t.amount||0),0),expense:tx.filter(t=>t.status==='Cleared'&&t.type==='Expense'&&(t.currency||'ZMW')==='ZMW'&&(t.transaction_date||'').startsWith(ym)).reduce((a,t)=>a+Number(t.amount||0),0)});}
+ const max=Math.max(1,...last6.flatMap(x=>[x.income,x.expense]));
+ return `${pageHead('Executive overview','Your businesses, money, execution and opportunities in one view.',`<button id="quickTask">＋ Add task</button><button class="secondary" id="quickTx">＋ Record money</button>`)}
+ <div class="grid">${metric('Cleared income',fmt(inc),'ZMW · USD '+fmt(incUSD,'USD'))}${metric('Cleared expenses',fmt(exp),'ZMW · USD '+fmt(expUSD,'USD'))}${metric('Net cash movement',fmt(net),net>=0?'ZMW income less expenses':'ZMW expenses exceed income')}${metric('Open sales opportunities',open,'Leads not yet won or lost')}</div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><div class="flexbetween"><h3 class="sectiontitle">Cash flow · last six months</h3><span class="pill">Cleared only</span></div><div class="chart">${last6.map(x=>`<div class="barcol"><div class="barval">${Math.round(x.income)}</div><div style="display:flex;gap:3px;align-items:flex-end;height:125px;width:100%;justify-content:center"><div class="bar" title="Income ${x.income}" style="height:${Math.max(2,x.income/max*100)}%"></div><div class="bar" title="Expenses ${x.expense}" style="height:${Math.max(2,x.expense/max*100)}%;background:#d9b978"></div></div><div class="barlabel">${x.label}</div></div>`).join('')}</div><div class="tiny" style="margin-top:8px">Green: income · Gold: expenses. Chart shows ZMW transactions only. USD transactions are shown separately in the KPI cards.</div></div>
+ <div class="card"><h3 class="sectiontitle">Execution control</h3><div class="listitem flexbetween"><div><b>${activeTasks.length}</b><div class="tiny">Open tasks</div></div><button class="secondary small" data-tab="tasks">View tasks</button></div><div class="listitem flexbetween"><div><b>${(state.cache.projects||[]).filter(x=>!['Completed','Cancelled'].includes(x.status)).length}</b><div class="tiny">Active projects</div></div><button class="secondary small" data-tab="projects">View projects</button></div><div class="listitem flexbetween"><div><b>${(state.cache.team||[]).filter(x=>x.status==='Active').length}</b><div class="tiny">Active team members</div></div><button class="secondary small" data-tab="team">View team</button></div><div class="listitem flexbetween"><div><b>${(state.cache.goals||[]).filter(x=>x.status!=='Completed').length}</b><div class="tiny">Goals in progress</div></div><button class="secondary small" data-tab="wealth">View goals</button></div></div></div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><h3 class="sectiontitle">Priority queue</h3>${recent.length?recent.map(x=>`<div class="listitem"><div class="flexbetween"><b>${esc(x.label)}</b>${statusTag(x.tag)}</div><div class="tiny">${esc(x.meta)}</div></div>`).join(''):'<div class="empty">No open tasks or opportunities yet. Add your first action.</div>'}</div>
+ <div class="card"><h3 class="sectiontitle">Wealth position</h3><div class="metric">${fmt(netUSD,'USD')}</div><div class="muted">Indicative net worth · USD equivalent</div><div class="tiny" style="margin:10px 0">Currency conversion uses a temporary planning rate of K25 per USD. Update valuations and the rate in Settings before relying on this figure.</div><div class="progress"><span style="width:${Math.max(0,Math.min(100,netUSD/10000000*100))}%"></span></div><div class="flexbetween tiny" style="margin-top:7px"><span>Progress towards ${fmt(state.settings.target_usd,'USD')}</span><b>${(Math.max(0,netUSD)/Number(state.settings.target_usd||10000000)*100).toFixed(4)}%</b></div><button class="secondary small" style="margin-top:12px" data-tab="wealth">Open wealth tracker</button></div></div>`;
+}
+function wealthPage(){
+ const assets=state.cache.assets||[],a=assets.filter(x=>x.record_type==='Asset'),l=assets.filter(x=>x.record_type==='Liability');
+ const target=Number(state.settings.target_usd||10000000),rate=Number(state.settings.zmw_per_usd||25);
+ const usd=x=>Number(x.value||0)*(x.currency==='USD'?1:1/rate);
+ const av=a.reduce((s,x)=>s+usd(x),0),lv=l.reduce((s,x)=>s+usd(x),0),net=av-lv;
+ const pct=Math.max(0,Math.min(100,net/target*100));
+ return `${pageHead('Wealth & $10M target','Measure what you own, what you owe and the gap to your five-year ambition.',`<button data-add="assets">＋ Add asset / liability</button><button class="secondary" data-add="goals">＋ Add goal</button>`)}
+ <div class="grid">${metric('Assets',fmt(av,'USD'),'Indicative USD equivalent')}${metric('Liabilities',fmt(lv,'USD'),'Indicative USD equivalent')}${metric('Estimated net worth',fmt(net,'USD'),'Assets less liabilities')}${metric('Five-year target',fmt(target,'USD'),'User-selected ambition')}</div>
+ <div class="card" style="margin-top:14px"><div class="flexbetween"><h3 class="sectiontitle">Net-worth progress</h3><b>${pct.toFixed(4)}%</b></div><div class="progress"><span style="width:${pct}%"></span></div><div class="flexbetween tiny" style="margin-top:8px"><span>${fmt(net,'USD')} recorded</span><span>${fmt(state.settings.target_usd,'USD')} target</span></div><div class="notice">This is a planning tracker, not a verified valuation. ZMW amounts are converted at K${rate}/USD for illustration. Set the current exchange rate in Settings and update asset valuations regularly.</div></div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Assets & liabilities</h3>${tableHTML('assets')}</div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Strategic goals</h3>${tableHTML('goals')}</div>`;
+}
+function cell(key,row){const v=row[key];if(key==='business_id')return esc(businessName(v));if(key==='project_id')return esc(projectName(v));if(key==='amount'||key==='value'||key==='budget'||key==='monthly_cost')return esc(fmt(v,row.currency||'ZMW'));if(key==='progress')return `${Number(v||0)}%`;if(key.endsWith('_date'))return fmtDate(v);if(key==='website'&&v)return `<a href="${esc(v)}" target="_blank" rel="noopener">Open</a>`;if(key==='content'||key==='description'||key==='notes'||key==='wins')return esc(v||'').slice(0,70);return esc(v??'—')}
+function tableHTML(key){
+ const m=META[key];let rows=state.cache[key]||[];const term=state.search.trim().toLowerCase();if(term)rows=rows.filter(r=>m.search.some(k=>String(r[k]??'').toLowerCase().includes(term)));
+ if(!rows.length)return `<div class="empty">${term?'No matching records.':'No records yet. Use the add button to create your first '+m.singular+'.'}</div>`;
+ return `<div class="tablewrap"><table><thead><tr>${m.cols.map(c=>`<th>${esc(c.replaceAll('_',' '))}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${m.cols.map(c=>`<td>${c==='status'||c==='stage'?statusTag(r[c]):cell(c,r)}</td>`).join('')}<td><div class="rowactions"><button class="secondary" data-edit="${key}" data-id="${r.id}">Edit</button><button class="danger" data-delete="${key}" data-id="${r.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function modulePage(key){
+ const m=META[key];const add=`<button data-add="${key}">＋ Add ${m.singular}</button>`;
+ return `${pageHead(m.title,m.desc,add)}<div class="toolbar"><input id="searchRecords" placeholder="Search ${m.title.toLowerCase()}…" value="${esc(state.search)}"><button class="secondary small" id="clearSearch">Clear</button><span class="tiny">${(state.cache[key]||[]).length} records</span></div><div class="card">${tableHTML(key)}</div>`;
+}
+function reportsPage(){
+ const tx=state.cache.transactions||[];const income=amountFor(tx,'Income'),expense=amountFor(tx,'Expense');
+ const csvRows=[['Date','Type','Amount','Currency','Status','Category','Business','Counterparty','Reference','Notes'],...tx.map(x=>[x.transaction_date,x.type,x.amount,x.currency,x.status,x.category,businessName(x.business_id),x.counterparty,x.reference,x.notes])];
+ return `${pageHead('Reports & exports','Download your business records for accounting, analysis and backup.',`<button id="exportFinance">Export finance CSV</button><button class="secondary" id="exportBackup">Export full backup</button>`)}
+ <div class="grid">${metric('Income recorded',fmt(income),'ZMW · USD '+fmt(amountFor(tx,'Income','USD'),'USD'))}${metric('Expenses recorded',fmt(expense),'ZMW · USD '+fmt(amountFor(tx,'Expense','USD'),'USD'))}${metric('Transactions',tx.length,'All statuses')}${metric('Businesses',(state.cache.businesses||[]).length,'Portfolio records')}</div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Available reports</h3><div class="listitem flexbetween"><div><b>Finance ledger CSV</b><div class="tiny">Transactions with date, type, amount, currency, status and business.</div></div><button class="secondary small" id="exportFinance2">Download</button></div><div class="listitem flexbetween"><div><b>Full CEO OS JSON backup</b><div class="tiny">All current records across modules. Keep a copy somewhere secure.</div></div><button class="secondary small" id="exportBackup2">Download</button></div></div>
+ <div class="notice">Exports contain confidential business and financial information. Store them securely and do not share them publicly.</div>`;
+}
+function fieldHTML(key,field,record){const [name,label,type,required,opts]=field;let val=record?.[name]??(name==='transaction_date'||name==='review_date'||name==='valuation_date'?dateNow():name==='currency'?'ZMW':name==='status'&&key==='transactions'?'Pending':name==='status'&&key==='tasks'?'To do':'');
+ let input='';
+ if(type==='textarea')input=`<textarea name="${name}" ${required?'required':''}>${esc(val)}</textarea>`;
+ else if(type==='select')input=`<select name="${name}" ${required?'required':''}><option value="">Select…</option>${opts.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(type==='business'||type==='project'){let list=state.cache[type==='business'?'businesses':'projects']||[];input=`<select name="${name}"><option value="">Not linked</option>${list.map(o=>`<option value="${o.id}" ${val===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`}
+ else input=`<input name="${name}" type="${type}" value="${esc(val)}" ${required?'required':''} ${type==='number'?'step="0.01" min="0"':''}>`;
+ return `<div class="field ${type==='textarea'?'fullspan':''}"><label>${esc(label)}${required?' *':''}</label>${input}</div>`;
+}
+function openForm(key,record=null){
+ const m=META[key];if(!m)return;state.modal={key,record};
+ $('#modalHost')?.remove();
+ const div=document.createElement('div');div.id='modalHost';div.className='modalback';div.innerHTML=`<div class="modal"><div class="modalhead"><h2>${record?'Edit':'Add'} ${esc(m.singular)}</h2><button class="quiet" id="closeModal">✕</button></div><form id="recordForm"><div class="formgrid">${m.fields.map(f=>fieldHTML(key,f,record)).join('')}</div><div class="modalfoot"><button type="button" class="secondary" id="cancelModal">Cancel</button><button type="submit">${record?'Save changes':'Create record'}</button></div></form></div>`;
+ document.body.appendChild(div);$('#closeModal').onclick=closeForm;$('#cancelModal').onclick=closeForm;
+ $('#recordForm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){const [name,,type]=f;let v=fd.get(name);if(v===''||v===null)v=null;else if(type==='number')v=Number(v);payload[name]=v;}try{const q=record?db.from(m.table).update(payload).eq('id',record.id):db.from(m.table).insert(payload);const {error}=await q;if(error)throw error;closeForm();await loadAll();render();toast(record?'Changes saved':'Record created');}catch(err){toast(err.message||'Could not save record',true)}};
+}
+function closeForm(){state.modal=null;$('#modalHost')?.remove()}
+async function deleteRecord(key,id){if(!confirm('Delete this record permanently? This cannot be undone.'))return;try{const {error}=await db.from(META[key].table).delete().eq('id',id);if(error)throw error;await loadAll();render();toast('Record deleted')}catch(e){toast(e.message||'Delete failed',true)}}
+function vaultPage(){return `${pageHead('Knowledge vault','Your searchable memory: ideas, decisions, research, product specifications and operating procedures.',`<button data-add="notes">＋ Save a note</button>`)}<div class="toolbar"><input id="searchRecords" placeholder="Search your knowledge…" value="${esc(state.search)}"><button class="secondary small" id="clearSearch">Clear</button></div><div class="grid2">${(state.cache.notes||[]).filter(n=>!state.search||META.notes.search.some(k=>String(n[k]||'').toLowerCase().includes(state.search.toLowerCase()))).map(n=>`<div class="card"><div class="flexbetween"><span class="pill">${esc(n.category)}</span><span class="tiny">${fmtDate((n.updated_at||n.created_at||'').slice(0,10))}</span></div><h3>${esc(n.title)}</h3><div class="muted" style="white-space:pre-wrap;line-height:1.5">${esc((n.content||'').slice(0,450))}${(n.content||'').length>450?'…':''}</div><div class="flexbetween" style="margin-top:12px"><span class="tiny">${esc(n.tags||'')}</span><div class="rowactions"><button class="secondary" data-edit="notes" data-id="${n.id}">Edit</button><button class="danger" data-delete="notes" data-id="${n.id}">Delete</button></div></div></div>`).join('')||'<div class="card empty">No saved notes yet. Capture the first idea or decision.</div>'}</div>`}
+function reviewsPage(){return modulePage('reviews')}
+function settingsPage(){
+ return `${pageHead('Settings','Configure your wealth target, planning exchange rate and preferred reporting currency.')}
+ <div class="card"><h3 class="sectiontitle">Executive targets & currency</h3><form id="settingsForm">
+ <div class="formgrid">
+ <div class="field"><label>Five-year net-worth target (USD)</label><input name="target_usd" type="number" min="1" step="1" required value="${esc(state.settings.target_usd||10000000)}"></div>
+ <div class="field"><label>Planning exchange rate (ZMW per USD)</label><input name="zmw_per_usd" type="number" min="0.01" step="0.01" required value="${esc(state.settings.zmw_per_usd||25)}"></div>
+ <div class="field"><label>Preferred reporting currency</label><select name="base_currency"><option value="ZMW" ${state.settings.base_currency==='ZMW'?'selected':''}>Zambian Kwacha (ZMW)</option><option value="USD" ${state.settings.base_currency==='USD'?'selected':''}>US Dollar (USD)</option></select></div>
+ </div><div class="notice">The exchange rate is a manual planning assumption. It is not a live market quote. Your finance ledger keeps original currencies and the dashboard reports them separately.</div>
+ <div class="modalfoot"><button type="submit">Save settings</button></div></form></div>
+ <div class="card" style="margin-top:14px"><h3 class="sectiontitle">Account & data protection</h3><p class="muted">Signed in as <b>${esc(state.user.email)}</b></p><p class="tiny">CEO OS currently grants access only to the designated owner account. Staff accounts and granular employee permissions are not enabled in this first release.</p><button class="secondary" id="settingsExport">Download full data backup</button></div>`;
+}
+function render(){
+ const main=$('#main');if(!main)return;
+ if(state.tab==='overview')main.innerHTML=dashboard();
+ else if(state.tab==='wealth')main.innerHTML=wealthPage();
+ else if(state.tab==='reports')main.innerHTML=reportsPage();
+ else if(state.tab==='vault')main.innerHTML=vaultPage();
+ else if(state.tab==='settings')main.innerHTML=settingsPage();
+ else if(state.tab==='reviews')main.innerHTML=reviewsPage();
+ else main.innerHTML=modulePage(({portfolio:'businesses',finance:'transactions',sales:'leads'})[state.tab]||state.tab);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));
+ bindPage();
+}
+function bindPage(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.search='';render()});
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openForm(b.dataset.add));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const k=b.dataset.edit,r=(state.cache[k]||[]).find(x=>x.id===b.dataset.id);if(r)openForm(k,r)});
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(b.dataset.delete,b.dataset.id));
+ const s=$('#searchRecords');if(s)s.oninput=()=>{state.search=s.value;renderKeepSearch(s.value)};
+ const c=$('#clearSearch');if(c)c.onclick=()=>{state.search='';render()};
+ const qt=$('#quickTask');if(qt)qt.onclick=()=>openForm('tasks');
+ const qx=$('#quickTx');if(qx)qx.onclick=()=>openForm('transactions');
+ const ex=$('#exportFinance');if(ex)ex.onclick=()=>downloadFinance();
+ const ex2=$('#exportFinance2');if(ex2)ex2.onclick=()=>downloadFinance();
+ const eb=$('#exportBackup');if(eb)eb.onclick=()=>downloadBackup();
+ const eb2=$('#exportBackup2');if(eb2)eb2.onclick=()=>downloadBackup();
+ const se=$('#settingsExport');if(se)se.onclick=()=>downloadBackup();
+ const sf=$('#settingsForm');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf);const payload={owner_id:state.user.id,target_usd:Number(f.get('target_usd')),zmw_per_usd:Number(f.get('zmw_per_usd')),base_currency:f.get('base_currency')};try{const {error}=await db.from('owner_settings').upsert(payload,{onConflict:'owner_id'});if(error)throw error;state.settings={...state.settings,...payload};render();toast('Settings saved')}catch(err){toast(err.message||'Could not save settings',true)}};
+}
+function renderKeepSearch(value){const pos=$('#searchRecords')?.selectionStart;render();const el=$('#searchRecords');if(el){el.focus();el.setSelectionRange(pos,pos)}}
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadFinance(){const rows=[['Date','Type','Amount','Currency','Status','Category','Business','Counterparty','Reference','Notes'],...(state.cache.transactions||[]).map(x=>[x.transaction_date,x.type,x.amount,x.currency,x.status,x.category,businessName(x.business_id),x.counterparty,x.reference,x.notes])];download('amaka-ceo-finance.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv');}
+function downloadBackup(){download('amaka-ceo-os-backup-'+dateNow()+'.json',JSON.stringify({exported_at:new Date().toISOString(),owner:state.user.email,data:state.cache},null,2),'application/json')}
+async function refresh(){try{await loadAll();render();toast('Workspace refreshed')}catch(e){toast(e.message||'Refresh failed',true)}}
+function authView(){document.body.innerHTML=`<div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Executive headquarters</h1><p>Sign in with your existing Shamloko account. CEO OS uses the same secure login.</p><form id="loginForm"><label>Email address</label><input name="email" type="email" autocomplete="username" required value="${OWNER_EMAIL}"><label>Password</label><input name="password" type="password" autocomplete="current-password" required><button class="full" style="margin-top:16px">Sign in</button></form><div class="notice">Access is restricted to the authorized owner account. This application does not create a separate account.</div><div id="authMsg" class="tiny"></div></div></div>`;$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const b=e.target.querySelector('button');b.disabled=true;b.textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){$('#authMsg').textContent=error.message;b.disabled=false;b.textContent='Sign in'}else location.reload()}}
+function accessDenied(){document.body.innerHTML=`<div class="authwrap"><div class="authcard"><div class="authlogo">AMAKA / CEO OS</div><h1>Restricted workspace</h1><p>This account is signed in but is not authorized to access the CEO workspace.</p><button id="out" class="full">Sign out</button></div></div>`;$('#out').onclick=async()=>{await db.auth.signOut();location.reload()}}
+async function boot(){
+ const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+ if(!session){authView();return}
+ state.user=session.user;
+ if((session.user.email||'').toLowerCase()!==OWNER_EMAIL.toLowerCase()){accessDenied();return}
+ document.body.innerHTML=`<div id="root">${layout()}</div><div id="toastHost"></div><div id="modalHost"></div>`;
+ $('#logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
+ $('#refreshBtn').onclick=refresh;
+ await loadAll();render();
+ db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT')location.reload()});
+}
+
+boot().catch(e=>{console.error(e);document.body.innerHTML=`<div class="authwrap"><div class="authcard"><h1>CEO OS could not start</h1><p>${esc(e.message||'Unknown error')}</p><p class="tiny">Check that the ceo schema SQL has been installed and exposed in Supabase.</p><button onclick="location.reload()">Retry</button></div></div>`});
+})();
+</script>
+</body>
+</html>
