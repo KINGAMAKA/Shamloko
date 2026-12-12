@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#075b43">
+<title>Bemba AI · Pronunciation Table</title>
+<link rel="stylesheet" href="pronunciation-table.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar"><a class="back" href="index.html">← Bemba AI</a><div><h1>Pronunciation Table</h1><p>Teacher's sound reference workspace</p></div></header>
+<main>
+<section id="authPanel" class="panel"><h2>Checking Shamloko account…</h2><p id="authStatus">This page uses the same Shamloko sign-in. It does not create another account.</p><button id="loginButton" type="button">Open Shamloko sign-in</button></section>
+<section id="workspace" class="hidden">
+<div class="intro panel"><h2>Your pronunciation table</h2><p>This teaching page preserves your original A–Z tables and adds the new Bemba sound groups. Every cell has <b>three normal text fields</b> for your English sound examples.</p><p>Example: enter <code>CHA(T)</code> or <code>CHA(MPION)</code> in the CA cell. The letters before brackets are the sound to produce. The bracketed remainder completes the English reference word and must not be spoken as part of the Bemba sound.</p>
+<div class="controls"><label>Dialect <select id="dialect"><option value="standard">Standard Bemba</option><option value="copperbelt">Copperbelt conversational Bemba</option><option value="both">Shared / both dialects</option></select></label><div class="view-buttons"><button type="button" id="singleView">Individual vowels</button><button type="button" id="cvView" class="active">Original A–Z + vowels</button><button type="button" id="pairsView">Original A–Z pairs</button><button type="button" id="groupsView">New Bemba sound groups</button></div></div>
+<div id="status" role="status">Loading your saved pronunciation entries…</div></div>
+<div id="tableWrap" class="panel table-panel"></div>
+<section class="panel consonant-bank-panel">
+  <h2>Consonant Sound Bank</h2>
+  <p>For split rows, the first letter is played from a real recording here. The remaining two letters are looked up in your original A–Z pairs table and spoken using that saved sound guide. Record the consonant itself, not its English letter name.</p>
+  <button id="openConsonantBank" type="button">Open consonant recording studio</button>
+  <div id="consonantBank" class="consonant-bank hidden">
+    <label>Consonant letter <select id="consonantLetter"><option>F</option><option>M</option><option>P</option><option>K</option><option>T</option><option>D</option><option>B</option><option>C</option><option>L</option><option>N</option><option>V</option><option>Z</option><option>G</option><option>S</option><option>W</option><option>Y</option><option>R</option><option>J</option><option>H</option><option>Q</option><option>X</option></select></label>
+    <label>Optional sound note <input id="consonantGuide" type="text" placeholder="e.g. sustained f / humming m / short k release"></label>
+    <label>Or upload a recording <input id="consonantFile" type="file" accept="audio/*"></label>
+    <button id="recordConsonant" type="button">● Record consonant</button>
+    <audio id="consonantPreview" class="hidden" controls playsinline></audio>
+    <button id="saveConsonant" type="button">Save consonant recording</button>
+    <p id="consonantStatus" role="status">Choose a consonant, record or upload it, listen, then save.</p>
+  </div>
+</section>
+<section class="panel phrase-test"><h2>Test a word or phrase using your saved sounds</h2><p>Enter a Bemba word or sentence containing combinations you have saved above. The saved sound rules are applied from longest combination to shortest. Split rows play a recorded leading consonant followed by the saved sound of the final two-letter pair; whole-unit rows use their own taught pronunciation. It does not read an explanation aloud.</p><textarea id="testPhrase" rows="3" maxlength="300" placeholder="Enter a Bemba word or sentence, e.g. C...A..."></textarea>
+<div class="playback-controls" aria-label="Playback controls">
+  <label class="range-control"><span><b>Word speed</b><output id="wordSpeedValue">1.00×</output></span><input id="wordSpeed" type="range" min="0.65" max="1.35" step="0.05" value="1.00"><small>Controls how quickly one Bemba word is spoken.</small></label>
+  <label class="range-control"><span><b>Sentence speed</b><output id="sentenceSpeedValue">1.00×</output></span><input id="sentenceSpeed" type="range" min="0.65" max="1.35" step="0.05" value="1.00"><small>Controls the speed when you enter a sentence.</small></label>
+  <label class="range-control"><span><b>Pause between sentence words</b><output id="wordGapValue">0 ms</output></span><input id="wordGap" type="range" min="0" max="500" step="25" value="0"><small>Zero keeps the sentence flowing; increase it only if you want clearer pauses. No pauses are inserted between sounds inside a Bemba word.</small></label>
+</div>
+<div class="playback-actions"><button id="testPhraseButton" type="button">▶ Test taught sounds</button><button id="stopSpeechButton" class="secondary-button" type="button">■ Stop playback</button></div>
+<div id="testOutput" role="status" aria-live="polite"></div></section>
+</section>
+</main>
+<script src="pronunciation-table.js"></script>
+</body></html>
