@@ -14,7 +14,61 @@ function restoreCurrentId(){
   const ownProfile=people.find(p=>p.role==='You') || people.find(p=>String(p.id).startsWith('local-'));
   return ownProfile?.id || (people.some(p=>p.id==='me')?'me':(people[0]?.id||''));
 }
-function loadPeople(){let a;try{a=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'null')}catch{};a=Array.isArray(a)&&a.length?a:seed.map(x=>({...x,childrenIds:[...x.childrenIds]}));for(const p of a){p.childrenIds=Array.isArray(p.childrenIds)?p.childrenIds:[];p.siblingIds=Array.isArray(p.siblingIds)?p.siblingIds:[];if(p.spouseId&&!a.some(x=>x.id===p.spouseId))p.spouseId=''}for(const parent of a){for(const cid of parent.childrenIds){const child=a.find(x=>x.id===cid);if(!child)continue;if(parent.sex==='Female')child.motherId=parent.id;else if(parent.sex==='Male')child.fatherId=parent.id;const sp=parent.spouseId?a.find(x=>x.id===parent.spouseId):null;if(sp){if(sp.sex==='Female')child.motherId=sp.id;else if(sp.sex==='Male')child.fatherId=sp.id} }}return a}
+function loadPeople(){
+  let a;
+  try{a=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'null')}catch{}
+  a=Array.isArray(a)&&a.length?a:seed.map(x=>({...x,childrenIds:[...x.childrenIds]}));
+  for(const p of a){
+    p.childrenIds=Array.isArray(p.childrenIds)?p.childrenIds:[];
+    p.siblingIds=Array.isArray(p.siblingIds)?p.siblingIds:[];
+    p.fatherId=p.fatherId||'';p.motherId=p.motherId||'';p.spouseId=p.spouseId||'';
+  }
+  const byId=id=>a.find(x=>x.id===id);
+  for(const p of a){
+    for(const sid of [...p.siblingIds]){
+      const sib=byId(sid);if(!sib||sib.id===p.id)continue;
+      if(!sib.siblingIds.includes(p.id))sib.siblingIds.push(p.id);
+      if(sib.fatherId===p.id||!sib.fatherId)sib.fatherId=p.fatherId||'';
+      if(sib.motherId===p.id||!sib.motherId)sib.motherId=p.motherId||'';
+      p.childrenIds=p.childrenIds.filter(id=>id!==sid);
+    }
+  }
+  for(const parent of a){
+    for(const cid of parent.childrenIds){
+      const child=byId(cid);if(!child)continue;
+      if(parent.sex==='Female'&&!child.motherId)child.motherId=parent.id;
+      if(parent.sex==='Male'&&!child.fatherId)child.fatherId=parent.id;
+      const sp=parent.spouseId?byId(parent.spouseId):null;
+      if(sp){
+        if(sp.sex==='Female'&&!child.motherId)child.motherId=sp.id;
+        if(sp.sex==='Male'&&!child.fatherId)child.fatherId=sp.id;
+      }
+    }
+  }
+  const removeIds=new Set();
+  for(const p of a)for(const sid of p.siblingIds){
+    const sib=byId(sid);if(!sib)continue;
+    for(const cid of p.childrenIds){
+      const candidate=byId(cid);
+      if(!candidate||candidate.id===sib.id||candidate.role!=='Child')continue;
+      const sameName=(candidate.name||'').trim().toLowerCase()===(sib.name||'').trim().toLowerCase();
+      const samePhoto=!!candidate.photo&&candidate.photo===sib.photo;
+      const sameBirth=!!candidate.birth&&candidate.birth===sib.birth;
+      if(sameName&&(samePhoto||sameBirth))removeIds.add(candidate.id);
+    }
+  }
+  if(removeIds.size){
+    a=a.filter(p=>!removeIds.has(p.id));
+    for(const p of a){
+      p.childrenIds=p.childrenIds.filter(id=>!removeIds.has(id));
+      p.siblingIds=p.siblingIds.filter(id=>!removeIds.has(id));
+      if(removeIds.has(p.fatherId))p.fatherId='';
+      if(removeIds.has(p.motherId))p.motherId='';
+      if(removeIds.has(p.spouseId))p.spouseId='';
+    }
+  }
+  return a;
+}
 const $=id=>document.getElementById(id),person=id=>people.find(p=>p.id===id),current=()=>person(currentId);
 function persist(){
   localStorage.setItem('shamlokoFamilyCircular',JSON.stringify(people));
@@ -31,8 +85,8 @@ function siblingsOf(p){if(!p)return[];return people.filter(x=>x.id!==p.id&&((p.f
 function sortedFamily(p){return [p,...siblingsOf(p)].sort((a,b)=>(a.order??999)-(b.order??999))}
 function windowThree(list,focus){if(!list.length)return[];if(list.length===1)return[list[0]];let i=list.findIndex(x=>x.id===focus);if(i<0)i=0;return [list[(i-1+list.length)%list.length],list[i],list[(i+1)%list.length]]}
 function addBand(track,list,focus,band){const shown=windowThree(list,focus);if(!shown.length){track.innerHTML=`<div class="person-card selected"><div class="placeholder">＋</div><div class="card-caption"><div class="person-name">${band==='children'?'No children yet':'Add family member'}</div><div class="person-role">Edit a profile to add</div></div></div>`;return}
- track.innerHTML=shown.map(p=>{const active=p.id===focus,src=p.photo||'';const sp=p.spouseId?person(p.spouseId):null;return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}${sp?`<button class="mini-spouse" data-spouse="${esc(p.id)}" aria-label="Open spouse of ${esc(p.name)}">${sp.photo?`<img src="${esc(sp.photo)}" alt="${esc(sp.name)}">`:esc(initials(sp.name))}</button>`:''}<div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(p.role||'Family member')}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
- track.querySelectorAll('[data-spouse]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();currentId=person(btn.dataset.spouse)?.spouseId||currentId;persist();paint()}));track.querySelectorAll('[data-person]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('[data-edit],[data-spouse]'))return;const id=card.dataset.person;if(band==='siblings'){currentId=id;persist();paint()}else if(band==='parents'){currentId=id;persist();paint()}else if(band==='children'){currentId=id;persist();paint()}}));track.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openEditor(btn.dataset.edit)}));track.querySelectorAll('[data-sibling-add]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();editingId=btn.dataset.siblingAdd;openQuick('sibling')}))}
+ track.innerHTML=shown.map(p=>{const active=p.id===focus,src=p.photo||'';const sp=p.spouseId?person(p.spouseId):null;return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}<div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(p.role||'Family member')}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
+ track.querySelectorAll('[data-person]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('[data-edit],[data-spouse]'))return;const id=card.dataset.person;if(band==='siblings'){currentId=id;persist();paint()}else if(band==='parents'){currentId=id;persist();paint()}else if(band==='children'){currentId=id;persist();paint()}}));track.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openEditor(btn.dataset.edit)}));track.querySelectorAll('[data-sibling-add]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();editingId=btn.dataset.siblingAdd;openQuick('sibling')}))}
 function paint(){const p=current();if(!p)return;const siblingList=sortedFamily(p);const parent=parentOf(p);const parentList=parent?sortedFamily(parent):[];const kids=childrenOf(p);const childList=kids.length?sortedFamily(kids[0]):[];
  addBand($('siblingTrack'),siblingList,p.id,'siblings');addBand($('parentTrack'),parentList,parent?.id,'parents');addBand($('childrenTrack'),kids,kids[0]?.id,'children');
  const sp=spouseOf(p),sb=$('spouseButton');sb.classList.toggle('empty',!sp);sb.style.display=sp?'grid':'none';sb.innerHTML=sp?(sp.photo?`<img src="${esc(sp.photo)}" alt="${esc(sp.name)}">`:esc(initials(sp.name))):'';sb.onclick=()=>{if(sp){currentId=sp.id;persist();paint()}};
@@ -52,6 +106,10 @@ $('quickSave').onclick=async()=>{const p=person(editingId),name=$('qName').value
    const sib={id:'person-'+Date.now(),name,role:'Sibling',photo,birth,sex,order:people.length,fatherId:p.fatherId||'',motherId:p.motherId||'',spouseId:'',childrenIds:[],siblingIds:[p.id]};
    p.siblingIds=[...(p.siblingIds||[]),sib.id];
    people.push(sib);
+   for(const parentId of [p.fatherId,p.motherId]){
+     const parent=person(parentId);
+     if(parent)parent.childrenIds=[...(parent.childrenIds||[]),sib.id];
+   }
  } else if(kind==='spouse'){
    let sp=spouseOf(p);
    if(!sp){sp={id:'person-'+Date.now(),name,role:'Spouse',photo,birth,sex,order:people.length,fatherId:'',motherId:'',spouseId:p.id,childrenIds:[]};people.push(sp)}
@@ -78,6 +136,23 @@ $('quickSave').onclick=async()=>{const p=person(editingId),name=$('qName').value
  }
  persist();$('quickModal').classList.remove('open');renderEditor(editingId);paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind==='parent'?'Parent added':'Child added')};
 $('save').onclick=async()=>{const card=document.querySelector('.person-edit-card'),p=person(editingId);if(!card||!p)return;for(const f of ['name','birth','sex','role'])p[f]=card.querySelector(`[data-f="${f}"]`).value.trim();const file=card.querySelector('[data-f="photo"]').files[0];if(file)p.photo=await imageData(file);persist();$('editor').classList.remove('open');paint();showToast('Profile updated')};
+$('deletePerson').onclick=()=>{
+  const target=person(editingId);if(!target)return;
+  if(!confirm('Delete '+target.name+' from this family tree? This cannot be undone.'))return;
+  const deletedId=target.id;
+  people=people.filter(x=>x.id!==deletedId);
+  for(const x of people){
+    x.childrenIds=(x.childrenIds||[]).filter(id=>id!==deletedId);
+    x.siblingIds=(x.siblingIds||[]).filter(id=>id!==deletedId);
+    if(x.fatherId===deletedId)x.fatherId='';
+    if(x.motherId===deletedId)x.motherId='';
+    if(x.spouseId===deletedId)x.spouseId='';
+  }
+  if(currentId===deletedId)currentId=people.find(x=>x.role==='You')?.id||people[0]?.id||'';
+  persist();$('editor').classList.remove('open');
+  if(currentId)paint();else showLanding();
+  showToast('Person deleted');
+};
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');
 function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');const hasLocalProfile=!!localStorage.getItem('shamlokoFamilyRegistered');function showLanding(){$('landing').classList.add('open')}function hideLanding(){$('landing').classList.remove('open')}$('demoBtn').onclick=()=>{localStorage.setItem('shamlokoFamilyRegistered','demo');currentId=people.some(p=>p.id==='me')?'me':(people[0]?.id||'');persist();hideLanding();paint()};$('showConnect').onclick=()=>{$('landingForm').style.display='none';$('connectForm').style.display='block'};$('registerBtn').onclick=async()=>{const name=$('regName').value.trim();if(!name){alert('Please enter your name');return}const file=$('regPhoto').files[0],photo=file?await imageData(file):'';const profile={id:'local-'+Date.now(),name,role:'You',photo,birth:$('regBirth').value,sex:$('regSex').value,order:0,fatherId:'',motherId:'',spouseId:'',childrenIds:[],siblingIds:[]};people=[profile];currentId=profile.id;persist();localStorage.setItem('shamlokoFamilyRegistered','yes');hideLanding();paint();showToast('Your profile is ready. You can now build or connect your family.')};$('connectBtn').onclick=()=>showToast('Connection requests require the secure Shamloko family service');$('backRegister').onclick=()=>{$('connectForm').style.display='none';$('landingForm').style.display='block'};if(!hasLocalProfile){showLanding()}else{paint()}
