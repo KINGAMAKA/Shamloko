@@ -63,7 +63,7 @@ function siblingsOf(p){if(!p)return[];return people.filter(x=>x.id!==p.id&&x.fat
 function sortedFamily(p){return [p,...siblingsOf(p)].sort((a,b)=>(a.order??999)-(b.order??999))}
 function windowThree(list,focus){if(!list.length)return[];if(list.length===1)return[list[0]];let i=list.findIndex(x=>x.id===focus);if(i<0)i=0;return [list[(i-1+list.length)%list.length],list[i],list[(i+1)%list.length]]}
 function addBand(track,list,focus,band){const shown=windowThree(list,focus);if(!shown.length){track.innerHTML=`<div class="person-card selected"><div class="placeholder">＋</div><div class="card-caption"><div class="person-name">${band==='children'?'No children yet':'Add family member'}</div><div class="person-role">Edit a profile to add</div></div></div>`;return}
- track.innerHTML=shown.map(p=>{const active=p.id===focus,src=p.photo||'';return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}<button class="person-delete" data-delete="${esc(p.id)}" data-role="${esc(p.role||'family member')}" aria-label="Delete ${esc(p.name)}">×</button><div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(p.role||'Family member')}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
+ track.innerHTML=shown.map(p=>{const active=p.id===focus,src=p.photo||'';return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}${active?`<button class="person-delete" data-delete="${esc(p.id)}" data-role="${esc(p.role||'family member')}" aria-label="Delete ${esc(p.name)}">×</button>`:""}<div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(p.role||'Family member')}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
  track.querySelectorAll('[data-person]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('[data-edit],[data-spouse]'))return;const id=card.dataset.person;if(band==='siblings'){currentId=id;persist();paint()}else if(band==='parents'){currentId=id;persist();paint()}else if(band==='children'){currentId=id;persist();paint()}}));track.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openEditor(btn.dataset.edit)}));track.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();confirmDeletePerson(btn.dataset.delete,btn.dataset.role)}));track.querySelectorAll('[data-sibling-add]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();editingId=btn.dataset.siblingAdd;openQuick('sibling')}))}
 function paint(){const p=current();if(!p)return;const siblingList=sortedFamily(p);const parent=parentOf(p);const parentList=parent?sortedFamily(parent):[];const kids=childrenOf(p);const childList=kids.length?sortedFamily(kids[0]):[];
  addBand($('siblingTrack'),siblingList,p.id,'siblings');addBand($('parentTrack'),parentList,parent?.id,'parents');addBand($('childrenTrack'),kids,kids[0]?.id,'children');
@@ -90,14 +90,14 @@ if(['grandchild','greatgrandchild'].includes(kind)){
 }
 $('quickModal').dataset.kind=kind;$('quickModal').classList.add('open')}
 $('addParent').onclick=()=>openQuick('parent');$('addSibling').onclick=()=>openQuick('sibling');$('addSpouse').onclick=()=>openQuick('spouse');$('addChild').onclick=()=>openQuick('child');$('addGrandparent').onclick=()=>openQuick('grandparent');$('addGreatGrandparent').onclick=()=>openQuick('greatgrandparent');$('addGrandchild').onclick=()=>openQuick('grandchild');$('addGreatGrandchild').onclick=()=>openQuick('greatgrandchild');$('quickCancel').onclick=()=>$('quickModal').classList.remove('open');
-$('quickSave').onclick=async()=>{const p=person(editingId),name=$('qName').value.trim();if(!p||!name){showToast('Please enter a name');return}const kind=$('quickModal').dataset.kind,file=$('qPhoto').files[0],photo=file?await imageData(file):'',birth=$('qBirth').value,sex=$('qSex').value;
+$('quickSave').onclick=async()=>{let createdPerson=null;const p=person(editingId),name=$('qName').value.trim();if(!p||!name){showToast('Please enter a name');return}const kind=$('quickModal').dataset.kind,file=$('qPhoto').files[0],photo=file?await imageData(file):'',birth=$('qBirth').value,sex=$('qSex').value;
  const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',spouseId:'',childrenIds:[],siblingIds:[],...extra});
  if(kind==='sibling'){
    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',siblingIds:[p.id]});
-   p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);
+   p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
    for(const parentId of [p.fatherId,p.motherId]){const parent=person(parentId);if(parent&&!parent.childrenIds.includes(sib.id))parent.childrenIds=[...(parent.childrenIds||[]),sib.id]}
  } else if(kind==='spouse'){
-   let sp=spouseOf(p);if(!sp){sp=makePerson('Spouse',{spouseId:p.id});people.push(sp)}else{sp.name=name;sp.birth=birth;sp.sex=sex||sp.sex;if(photo)sp.photo=photo}p.spouseId=sp.id;sp.spouseId=p.id;
+   let sp=spouseOf(p);if(!sp){sp=makePerson('Spouse',{spouseId:p.id});people.push(sp)}else{sp.name=name;sp.birth=birth;sp.sex=sex||sp.sex;if(photo)sp.photo=photo}p.spouseId=sp.id;sp.spouseId=p.id;createdPerson=sp;
  } else if(['parent','grandparent','greatgrandparent'].includes(kind)){
    const parentType=$('qParentType').value,isMother=parentType==='mother';
    let child=p;
@@ -105,17 +105,17 @@ $('quickSave').onclick=async()=>{const p=person(editingId),name=$('qName').value
    if(!child){showToast('Choose a valid family member');return}
    const key=isMother?'motherId':'fatherId';if(child[key]&&person(child[key])){showToast('That parent is already linked. Edit the existing profile.');return}
    const role=kind==='parent'?(isMother?'Mother':'Father'):kind==='grandparent'?(isMother?'Grandmother':'Grandfather'):(isMother?'Great-grandmother':'Great-grandfather');
-   const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;
+   const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;createdPerson=ancestor;
    const other=person(isMother?child.fatherId:child.motherId);if(other){ancestor.spouseId=other.id;other.spouseId=ancestor.id;if(!other.childrenIds.includes(child.id))other.childrenIds=[...(other.childrenIds||[]),child.id]}
  } else if(kind==='child'){
    const other=spouseOf(p);const child=makePerson('Child',{fatherId:p.sex==='Male'?p.id:(other?.sex==='Male'?other.id:''),motherId:p.sex==='Female'?p.id:(other?.sex==='Female'?other.id:'')});
-   people.push(child);p.childrenIds=[...(p.childrenIds||[]),child.id];if(other&&!other.childrenIds.includes(child.id))other.childrenIds=[...(other.childrenIds||[]),child.id];
+   people.push(child);createdPerson=child;p.childrenIds=[...(p.childrenIds||[]),child.id];if(other&&!other.childrenIds.includes(child.id))other.childrenIds=[...(other.childrenIds||[]),child.id];
  } else if(kind==='grandchild'||kind==='greatgrandchild'){
    const parent=person($('qThrough').value);if(!parent){showToast('Choose a valid family member');return}
    const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});
-   people.push(child);parent.childrenIds=[...(parent.childrenIds||[]),child.id];
+   people.push(child);createdPerson=child;parent.childrenIds=[...(parent.childrenIds||[]),child.id];
  }
- persist();$('quickModal').classList.remove('open');renderEditor(editingId);paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added')};
+ persist();$('quickModal').classList.remove('open');if(createdPerson)currentId=createdPerson.id;editingId='';$('editor').classList.remove('open');paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added')};
 function confirmDeletePerson(personId,relationshipLabel){
   const target=person(personId);if(!target){showToast('This family member could not be found');return}
   const label=(target.role||relationshipLabel||'family member').toLowerCase();
@@ -132,6 +132,25 @@ function confirmDeletePerson(personId,relationshipLabel){
   if(editingId===deletedId){editingId='';$('editor').classList.remove('open')}
   persist();if(currentId&&person(currentId))paint();else showLanding();showToast(`${target.name} deleted and changes saved`);
 }
+$('save').onclick=async()=>{
+  const p=person(editingId),card=$('profileList').querySelector('.person-edit-card');
+  if(!p||!card)return;
+  const value=key=>card.querySelector(`[data-f="${key}"]`)?.value??'';
+  const name=value('name').trim();
+  if(!name){showToast('Please enter a name');return}
+  p.name=name;
+  p.birth=value('birth');
+  p.sex=value('sex');
+  p.role=value('role').trim()||p.role||'Family member';
+  const photoFile=card.querySelector('[data-f="photo"]')?.files?.[0];
+  if(photoFile){try{p.photo=await imageData(photoFile)}catch{showToast('Could not load that photo');return}}
+  persist();
+  currentId=p.id;
+  editingId='';
+  $('editor').classList.remove('open');
+  paint();
+  showToast('Changes saved');
+};
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');
 function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');const hasLocalProfile=!!localStorage.getItem('shamlokoFamilyRegistered');function showLanding(){$('landing').classList.add('open')}function hideLanding(){$('landing').classList.remove('open')}$('demoBtn').onclick=()=>{localStorage.setItem('shamlokoFamilyRegistered','demo');currentId=people.some(p=>p.id==='me')?'me':(people[0]?.id||'');persist();hideLanding();paint()};$('showConnect').onclick=()=>{$('landingForm').style.display='none';$('connectForm').style.display='block'};$('registerBtn').onclick=async()=>{const name=$('regName').value.trim();if(!name){alert('Please enter your name');return}const file=$('regPhoto').files[0],photo=file?await imageData(file):'';const profile={id:'local-'+Date.now(),name,role:'You',photo,birth:$('regBirth').value,sex:$('regSex').value,order:0,fatherId:'',motherId:'',spouseId:'',childrenIds:[],siblingIds:[]};people=[profile];currentId=profile.id;persist();localStorage.setItem('shamlokoFamilyRegistered','yes');hideLanding();paint();showToast('Your profile is ready. You can now build or connect your family.')};$('connectBtn').onclick=()=>showToast('Connection requests require the secure Shamloko family service');$('backRegister').onclick=()=>{$('connectForm').style.display='none';$('landingForm').style.display='block'};if(!hasLocalProfile){showLanding()}else{paint()}
