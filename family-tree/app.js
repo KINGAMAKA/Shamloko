@@ -136,23 +136,38 @@ $('quickSave').onclick=async()=>{const p=person(editingId),name=$('qName').value
  }
  persist();$('quickModal').classList.remove('open');renderEditor(editingId);paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind==='parent'?'Parent added':'Child added')};
 $('save').onclick=async()=>{const card=document.querySelector('.person-edit-card'),p=person(editingId);if(!card||!p)return;for(const f of ['name','birth','sex','role'])p[f]=card.querySelector(`[data-f="${f}"]`).value.trim();const file=card.querySelector('[data-f="photo"]').files[0];if(file)p.photo=await imageData(file);persist();$('editor').classList.remove('open');paint();showToast('Profile updated')};
-$('deletePerson').onclick=()=>{
-  const target=person(editingId);if(!target)return;
-  if(!confirm('Delete '+target.name+' from this family tree? This cannot be undone.'))return;
+function deleteCurrentEditedPerson(){
+  const target=person(editingId);
+  if(!target){showToast('Could not find this family member. Close and reopen Edit.');return;}
   const deletedId=target.id;
-  people=people.filter(x=>x.id!==deletedId);
-  for(const x of people){
-    x.childrenIds=(x.childrenIds||[]).filter(id=>id!==deletedId);
-    x.siblingIds=(x.siblingIds||[]).filter(id=>id!==deletedId);
-    if(x.fatherId===deletedId)x.fatherId='';
-    if(x.motherId===deletedId)x.motherId='';
-    if(x.spouseId===deletedId)x.spouseId='';
+  const fallbackId=[target.spouseId,target.fatherId,target.motherId,...(target.siblingIds||[]),...(target.childrenIds||[])].find(id=>id&&id!==deletedId&&person(id))
+    || people.find(p=>p.role==='You'&&p.id!==deletedId)?.id
+    || people.find(p=>p.id!==deletedId)?.id
+    || '';
+  if(!window.confirm(`Delete ${target.name} from this family tree? This cannot be undone.`))return;
+
+  // Remove the selected record and every incoming relationship to it.
+  people=people.filter(p=>p.id!==deletedId);
+  for(const relative of people){
+    relative.childrenIds=(Array.isArray(relative.childrenIds)?relative.childrenIds:[]).filter(id=>id!==deletedId);
+    relative.siblingIds=(Array.isArray(relative.siblingIds)?relative.siblingIds:[]).filter(id=>id!==deletedId);
+    if(relative.fatherId===deletedId)relative.fatherId='';
+    if(relative.motherId===deletedId)relative.motherId='';
+    if(relative.spouseId===deletedId)relative.spouseId='';
   }
-  if(currentId===deletedId)currentId=people.find(x=>x.role==='You')?.id||people[0]?.id||'';
-  persist();$('editor').classList.remove('open');
-  if(currentId)paint();else showLanding();
-  showToast('Person deleted');
-};
+
+  if(currentId===deletedId)currentId=fallbackId;
+  editingId='';
+  // Persist both the updated family and the new active profile immediately.
+  localStorage.setItem('shamlokoFamilyCircular',JSON.stringify(people));
+  if(currentId)localStorage.setItem('shamlokoFamilyCurrentId',currentId);
+  else localStorage.removeItem('shamlokoFamilyCurrentId');
+  $('editor').classList.remove('open');
+  if(currentId&&person(currentId))paint();
+  else showLanding();
+  showToast(`${target.name} deleted and changes saved`);
+}
+$('deletePerson').addEventListener('click',deleteCurrentEditedPerson);
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');
 function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('closeEditor').onclick=()=>$('editor').classList.remove('open');const hasLocalProfile=!!localStorage.getItem('shamlokoFamilyRegistered');function showLanding(){$('landing').classList.add('open')}function hideLanding(){$('landing').classList.remove('open')}$('demoBtn').onclick=()=>{localStorage.setItem('shamlokoFamilyRegistered','demo');currentId=people.some(p=>p.id==='me')?'me':(people[0]?.id||'');persist();hideLanding();paint()};$('showConnect').onclick=()=>{$('landingForm').style.display='none';$('connectForm').style.display='block'};$('registerBtn').onclick=async()=>{const name=$('regName').value.trim();if(!name){alert('Please enter your name');return}const file=$('regPhoto').files[0],photo=file?await imageData(file):'';const profile={id:'local-'+Date.now(),name,role:'You',photo,birth:$('regBirth').value,sex:$('regSex').value,order:0,fatherId:'',motherId:'',spouseId:'',childrenIds:[],siblingIds:[]};people=[profile];currentId=profile.id;persist();localStorage.setItem('shamlokoFamilyRegistered','yes');hideLanding();paint();showToast('Your profile is ready. You can now build or connect your family.')};$('connectBtn').onclick=()=>showToast('Connection requests require the secure Shamloko family service');$('backRegister').onclick=()=>{$('connectForm').style.display='none';$('landingForm').style.display='block'};if(!hasLocalProfile){showLanding()}else{paint()}
