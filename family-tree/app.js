@@ -3,7 +3,7 @@ const SUPABASE_URL='https://arfsggndgyezukwuvmad.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor';
 const authStorage={getItem:k=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;return store.getItem(k)},setItem:(k,v)=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;store.setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let currentUser=null,networkId=null,readOnly=false,cloudReady=false,cloudStatus='Not connected',cloudSaveTimer=null,cloudChannel=null,cloudPollTimer=null,refreshInFlight=false,lastLocalChangeAt=0,applyingRemoteUpdate=false,saveInFlight=false,saveQueued=false,inviteToken=new URLSearchParams(location.search).get('invite')||'';
+let currentUser=null,networkId=null,readOnly=false,cloudReady=false,cloudStatus='Not connected',cloudSaveTimer=null,cloudChannel=null,cloudPollTimer=null,refreshInFlight=false,lastLocalChangeAt=0,applyingRemoteUpdate=false,saveInFlight=false,saveQueued=false,cloudWritePromise=Promise.resolve(true),inviteToken=new URLSearchParams(location.search).get('invite')||'';
 
 const seed=[
 {id:'me',name:'Meneka',role:'You',photo:'assets/meneka.jpg',birth:'',sex:'Female',order:1,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
@@ -62,18 +62,49 @@ function persist(){
   }
 }
 async function saveCloudNetwork(){
-  cloudSaveTimer=null;
-  if(!cloudReady||!networkId||readOnly||applyingRemoteUpdate)return;
-  if(saveInFlight){saveQueued=true;return;}
-  saveInFlight=true;saveQueued=false;
-  const snapshot=JSON.stringify(people);
-  const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:JSON.parse(snapshot)});
-  saveInFlight=false;
-  if(error){cloudStatus='Sync failed';showToast('Cloud save failed: '+error.message);}
-  else{cloudStatus='Synced to Supabase';}
-  if(saveQueued||snapshot!==JSON.stringify(people)){
-    saveQueued=false;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudNetwork,120);
+  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+  if(!cloudReady||!networkId||readOnly||applyingRemoteUpdate)return false;
+  if(saveInFlight){
+    saveQueued=true;
+    return cloudWritePromise.then(async ok=>{
+      if(!ok)return false;
+      if(saveQueued||cloudSaveTimer||JSON.stringify(people)!==lastCommittedSnapshot)return saveCloudNetwork();
+      return true;
+    });
   }
+  saveInFlight=true;saveQueued=false;
+  cloudWritePromise=(async()=>{
+    let ok=true;
+    try{
+      // Drain every local change in order. A save is not reported as successful
+      // until Supabase acknowledges the RPC; newer local edits are sent next.
+      while(true){
+        const snapshot=JSON.stringify(people);
+        const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:JSON.parse(snapshot)});
+        if(error){ok=false;cloudStatus='Sync failed';console.error('Family Tree cloud save failed:',error);showToast('Could not save to family cloud: '+error.message);break;}
+        lastCommittedSnapshot=snapshot;
+        cloudStatus='Saved to family cloud';
+        if(snapshot===JSON.stringify(people))break;
+      }
+    }catch(e){ok=false;cloudStatus='Sync failed';console.error('Family Tree cloud save exception:',e);showToast('Cloud save failed. Please retry.');}
+    return ok;
+  })();
+  const ok=await cloudWritePromise;
+  saveInFlight=false;
+  if(ok){
+    if(saveQueued||JSON.stringify(people)!==lastCommittedSnapshot){saveQueued=false;return saveCloudNetwork();}
+    // Refresh after the write settles so a concurrent remote change is not hidden.
+    setTimeout(()=>refreshCloudNetwork('after successful save'),150);
+  }
+  return ok;
+}
+let lastCommittedSnapshot='';
+async function commitFamilyChange(){
+  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+  if(!cloudReady||!networkId||readOnly){showToast('Family changes cannot be saved: cloud is not connected.');return false;}
+  const ok=await saveCloudNetwork();
+  if(!ok)showToast('Your change is not confirmed in the family cloud. Please retry.');
+  return ok;
 }
 async function refreshCloudNetwork(reason='background refresh'){
   if(!cloudReady||!networkId||readOnly||refreshInFlight||saveInFlight||cloudSaveTimer)return;
@@ -122,7 +153,7 @@ function startRealtimeSync(){
     });
   // Realtime is the fast path; polling is the safety net if an event is missed or a
   // mobile browser temporarily suspends its socket.
-  cloudPollTimer=setInterval(()=>{if(networkId===watchedId)refreshCloudNetwork('periodic fallback')},6000);
+  cloudPollTimer=setInterval(()=>{if(networkId===watchedId)refreshCloudNetwork('periodic fallback')},2500);
 }
 window.addEventListener('focus',()=>refreshCloudNetwork('window focus'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCloudNetwork('app resumed')});
@@ -194,8 +225,8 @@ $('quickSave').onclick=async()=>{let createdPerson=null;const p=person(editingId
    const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});
    people.push(child);createdPerson=child;parent.childrenIds=[...(parent.childrenIds||[]),child.id];
  }
- persist();$('quickModal').classList.remove('open');if(createdPerson)currentId=createdPerson.id;editingId='';closeEditorPanel();paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added')};
-function confirmDeletePerson(personId,relationshipLabel){
+ persist();const committed=await commitFamilyChange();if(!committed)return;$('quickModal').classList.remove('open');if(createdPerson)currentId=createdPerson.id;editingId='';closeEditorPanel();paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added')};
+async function confirmDeletePerson(personId,relationshipLabel){
   const target=person(personId);if(!target){showToast('This family member could not be found');return}
   const label=(target.role||relationshipLabel||'family member').toLowerCase();
   if(!window.confirm(`Are you sure you want to delete this ${label}: ${target.name}?`))return;
@@ -209,7 +240,7 @@ function confirmDeletePerson(personId,relationshipLabel){
   }
   if(currentId===deletedId)currentId=fallbackId;
   if(editingId===deletedId){editingId='';closeEditorPanel()}
-  persist();if(currentId&&person(currentId))paint();else showLanding();showToast(`${target.name} deleted and changes saved`);
+  persist();const committed=await commitFamilyChange();if(!committed){showToast('Deletion is not confirmed in the family cloud.');return}if(currentId&&person(currentId))paint();else showLanding();showToast(`${target.name} deleted and saved to the family network`);
 }
 $('save').onclick=async()=>{
   const p=person(editingId),card=$('profileList').querySelector('.person-edit-card');
@@ -224,11 +255,13 @@ $('save').onclick=async()=>{
   const photoFile=card.querySelector('[data-f="photo"]')?.files?.[0];
   if(photoFile){try{p.photo=await imageData(photoFile)}catch{showToast('Could not load that photo');return}}
   persist();
+  const committed=await commitFamilyChange();
+  if(!committed)return;
   currentId=p.id;
   editingId='';
   closeEditorPanel();
   paint();
-  showToast('Changes saved');
+  showToast('Changes saved to the family network');
 };
 $('closeEditor').onclick=closeEditorPanel;
 function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
