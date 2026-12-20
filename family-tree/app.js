@@ -3,7 +3,7 @@ const SUPABASE_URL='https://arfsggndgyezukwuvmad.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_Wso8pBQlyjISd5Qqv-FqyQ_J0fQSHor';
 const authStorage={getItem:k=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;return store.getItem(k)},setItem:(k,v)=>{const store=localStorage.getItem('shamloko_remember')==='0'?sessionStorage:localStorage;store.setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let currentUser=null,networkId=null,readOnly=false,cloudReady=false,cloudStatus='Not connected',cloudSaveTimer=null,inviteToken=new URLSearchParams(location.search).get('invite')||'';
+let currentUser=null,networkId=null,readOnly=false,cloudReady=false,cloudStatus='Not connected',cloudSaveTimer=null,cloudChannel=null,applyingRemoteUpdate=false,saveInFlight=false,saveQueued=false,inviteToken=new URLSearchParams(location.search).get('invite')||'';
 
 const seed=[
 {id:'me',name:'Meneka',role:'You',photo:'assets/meneka.jpg',birth:'',sex:'Female',order:1,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
@@ -55,7 +55,47 @@ const $=id=>document.getElementById(id),person=id=>people.find(p=>p.id===id),cur
 function persist(){
   localStorage.setItem('shamlokoFamilyCircular',JSON.stringify(people));
   if(currentId && people.some(p=>p.id===currentId)) localStorage.setItem('shamlokoFamilyCurrentId',currentId);
-  if(cloudReady&&networkId&&!readOnly){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:people});if(error){cloudStatus='Sync failed';showToast('Cloud save failed: '+error.message)}else{cloudStatus='Synced to Supabase'}},350);}
+  if(cloudReady&&networkId&&!readOnly&&!applyingRemoteUpdate){
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer=setTimeout(saveCloudNetwork,250);
+  }
+}
+async function saveCloudNetwork(){
+  if(!cloudReady||!networkId||readOnly||applyingRemoteUpdate)return;
+  if(saveInFlight){saveQueued=true;return;}
+  saveInFlight=true;saveQueued=false;
+  const snapshot=JSON.stringify(people);
+  const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:JSON.parse(snapshot)});
+  saveInFlight=false;
+  if(error){cloudStatus='Sync failed';showToast('Cloud save failed: '+error.message);}
+  else{cloudStatus='Synced to Supabase';}
+  if(saveQueued||snapshot!==JSON.stringify(people)){
+    saveQueued=false;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudNetwork,120);
+  }
+}
+function startRealtimeSync(){
+  if(!networkId||readOnly)return;
+  if(cloudChannel){db.removeChannel(cloudChannel);cloudChannel=null;}
+  const watchedId=networkId;
+  cloudChannel=db.channel('family-tree-'+watchedId)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'ft_networks_v2',filter:'id=eq.'+watchedId},payload=>{
+      if(networkId!==watchedId||!payload.new||!Array.isArray(payload.new.data))return;
+      const incoming=payload.new.data;
+      if(JSON.stringify(incoming)===JSON.stringify(people))return;
+      applyingRemoteUpdate=true;
+      people=incoming;
+      if(!people.some(x=>x.id===currentId))currentId=people[0]?.id||'';
+      localStorage.setItem('shamlokoFamilyCircular',JSON.stringify(people));
+      if(currentId)localStorage.setItem('shamlokoFamilyCurrentId',currentId);
+      applyingRemoteUpdate=false;
+      cloudStatus='Live — family tree updated';
+      if(!editorOpen)paint();
+      showToast('Family tree updated');
+    })
+    .subscribe(status=>{
+      if(status==='SUBSCRIBED'){cloudStatus='Live sync connected';}
+      else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){cloudStatus='Live sync reconnecting';}
+    });
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(n){return (n||'Family').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
@@ -210,7 +250,7 @@ async function createFamilyInvite(){
     $('ftShareInvite').onclick=async()=>{if(navigator.share)await navigator.share({title:'Family Tree invitation',text:'View and join our family tree',url});else{$('ftInviteUrl').select();document.execCommand('copy')}};
   }catch(e){area.textContent='Could not create invitation: '+(e?.message||String(e));}
 }
-$('ftAboutBtn').onclick=()=>aboutPanel.classList.add('open');$('ftAboutClose').onclick=()=>aboutPanel.classList.remove('open');$('ftProfileBtn').onclick=showProfile;$('ftProfileClose').onclick=()=>profilePanel.classList.remove('open');$('ftInviteBtnNav').onclick=createFamilyInvite;$('ftProfileInviteBtn').onclick=createFamilyInvite;$('ftProfileLogout').onclick=$('ftSignOutBtn').onclick=async()=>{await db.auth.signOut();localStorage.removeItem('shamlokoFamilyCurrentId');location.href=location.pathname};
+$('ftAboutBtn').onclick=()=>aboutPanel.classList.add('open');$('ftAboutClose').onclick=()=>aboutPanel.classList.remove('open');$('ftProfileBtn').onclick=showProfile;$('ftProfileClose').onclick=()=>profilePanel.classList.remove('open');$('ftInviteBtnNav').onclick=createFamilyInvite;$('ftProfileInviteBtn').onclick=createFamilyInvite;$('ftProfileLogout').onclick=$('ftSignOutBtn').onclick=async()=>{if(cloudChannel){await db.removeChannel(cloudChannel);cloudChannel=null;}await db.auth.signOut();localStorage.removeItem('shamlokoFamilyCurrentId');location.href=location.pathname};
 async function enterFamily(fullName){
   hideAuth();readOnly=false;
   // If this session came from an invitation, accept that exact family first and load that network by ID.
@@ -228,7 +268,7 @@ async function enterFamily(fullName){
     currentId=inviteData.landing_person_local_id||people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))?.id||people.find(x=>x.role==='You')?.id||people[0]?.id||'';
     history.replaceState({},'',location.pathname);
     inviteToken='';
-    cloudReady=true;cloudStatus='Connected — syncing';persist();paint();return;
+    cloudReady=true;cloudStatus='Connected — syncing';startRealtimeSync();persist();paint();return;
   }
   let q;
   if(networkId){q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).maybeSingle();}
@@ -251,6 +291,7 @@ async function enterFamily(fullName){
   // Ensure the account identity is independent from whichever relative is currently selected.
   const myProfile=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You');
   cloudReady=true;cloudStatus='Connected — syncing';
+  startRealtimeSync();
   currentId=myProfile?.id||people[0]?.id||'';
   persist();paint();
 }
