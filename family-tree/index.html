@@ -29,6 +29,14 @@
 #ftProfilePanel,#ftAboutPanel,#ftAuthPanel{position:fixed;z-index:80;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}#ftProfilePanel.open,#ftAboutPanel.open{display:flex}.ft-panel-card,.ft-auth-card{position:relative;width:100%;max-width:430px;max-height:92dvh;overflow:auto;background:#10251a;border:1px solid #d9bd8377;border-radius:18px;padding:22px;color:#f7f1e5;box-shadow:0 20px 60px #000b}.ft-panel-card h2,.ft-auth-card h2{font:24px Georgia;color:#f1dfba;margin:0 34px 12px 0}.ft-close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:#294b35;color:#fff;border:1px solid #d9bd8377}.ft-auth-card label{display:block;font-size:12px;color:#d8d0bf;margin:10px 0 4px}.ft-auth-card input:not([type=checkbox]),.ft-panel-card input{width:100%;padding:12px;border-radius:9px;background:#07150e;border:1px solid #526a57;color:#fff;font-size:14px}.ft-auth-card button,.ft-panel-card button:not(.ft-close){width:100%;padding:12px;border-radius:10px;margin-top:9px;background:#34543c;color:#fff;border:1px solid #d9bd8366}.ft-auth-card button.ft-secondary,.ft-panel-card button.ft-secondary{background:transparent}.ft-brand{font:26px Georgia;color:#f1dfba;margin-bottom:18px}.ft-brand span,.ft-muted{color:#c2c9bf;font-size:12px;line-height:1.5}.ft-remember{display:flex!important;align-items:center;gap:8px}.ft-remember input{width:17px;height:17px}.ft-invite-note{background:#07150e;border:1px solid #d9bd8355;padding:10px;border-radius:9px;font-size:12px;line-height:1.5;margin:10px 0}
 
 #ftReadOnlyBar{position:fixed;z-index:16;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#10251a;border:1px solid #d9bd8377;color:#f7f1e5;padding:10px 12px;border-radius:12px;font-size:11px;box-shadow:0 5px 20px #0008}#ftReadOnlyBar button{width:auto;flex:none;padding:8px 10px;border-radius:8px;background:#34543c;color:#fff;border:1px solid #d9bd8366;font-size:11px}
+
+/* Family-focused Shamloko sign-in backdrop */
+#ftAuthPanel{background:linear-gradient(180deg,rgba(3,12,8,.52),rgba(3,12,8,.82)),url('./assets/family-landing.png') center/cover no-repeat!important;backdrop-filter:blur(1px)}
+#ftAuthPanel .ft-auth-card{background:rgba(8,25,16,.92);backdrop-filter:blur(9px);border-color:#d9bd83aa;max-height:90dvh}
+#ftAuthPanel .ft-brand{font-size:30px;letter-spacing:.01em}
+#ftAuthPanel .ft-auth-card>p:first-of-type{font-size:13px}
+#ftAuthPanel .ft-invite-note{border-color:#d9bd8399}
+
 </style></head>
 <body><main id="app"><section id="stage" aria-label="Browse family generations">
 <section class="band top" id="parentBand"><div class="band-label">Parents · swipe down</div><div class="band-track" id="parentTrack"></div></section>

@@ -183,26 +183,79 @@ function showAuth(message=''){authPanel.innerHTML=`<div class="ft-auth-card"><di
 function hideAuth(){authPanel.style.display='none'}
 function showReadOnlyBanner(){authPanel.style.display='none';controls.innerHTML='<button id="ftAboutBtn"><span>ⓘ</span><small>About</small></button><button id="ftJoinBtn"><span>＋</span><small>Join</small></button>';document.getElementById('ftAboutBtn').onclick=()=>aboutPanel.classList.add('open');document.getElementById('ftJoinBtn').onclick=()=>showAuth();const bar=document.createElement('div');bar.id='ftReadOnlyBar';bar.innerHTML='<span>Viewing a shared family tree · read only</span><button id="ftJoinFromView">Sign in to contribute</button>';document.body.appendChild(bar);$('ftJoinFromView').onclick=()=>showAuth()}
 function showProfile(){const p=current();$('ftProfileInfo').innerHTML=`<div class="ft-account-name">${esc(currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name||currentUser?.email?.split('@')[0]||'Shamloko account')}</div><p><b>Shamloko account</b><br>${esc(currentUser?.email||'Email unavailable')}</p><p><b>Account ID</b><br><span class="ft-id">${esc(currentUser?.id||'Not signed in')}</span></p><p><b>Cloud status</b><br><span class="ft-cloud-status">${esc(cloudReady&&networkId?cloudStatus:'Not confirmed')}</span></p><p class="ft-muted">Family network: ${esc(networkId||'Not loaded')}</p>`;profilePanel.classList.add('open')}
-function createFamilyInvite(){if(readOnly||!currentUser||!networkId){showToast('Sign in to invite family members');return}const p=current();if(!p){showToast('Select a family profile first');return}const panel=profilePanel;panel.classList.add('open');$('ftProfileInfo').innerHTML=`<div class="ft-account-name">${esc(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email?.split('@')[0]||'Shamloko account')}</div><p>${esc(currentUser.email||'')}</p><p class="ft-cloud-status">${esc(cloudReady?cloudStatus:'Cloud connection not confirmed')}</p>`;const inviteArea=document.createElement('div');inviteArea.id='ftInviteResult';inviteArea.className='ft-invite-result';inviteArea.textContent='Creating invitation link…';$('ftProfileInfo').appendChild(inviteArea);db.rpc('ft_v2_create_invite',{p_network_id:networkId,p_person_local_id:p.id}).then(({data,error})=>{if(error){inviteArea.textContent='Could not create invitation: '+error.message;return}const url=location.origin+location.pathname+'?invite='+encodeURIComponent(data);inviteArea.innerHTML=`<p>Anyone with this link can view the family tree. They must sign in or register to contribute.</p><input id="ftInviteUrl" readonly value="${esc(url)}"><button id="ftCopyInvite">Copy invitation link</button><button id="ftShareInvite" class="ft-secondary">Share invitation</button>`;$('ftCopyInvite').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('ftCopyInvite').textContent='Copied'}catch{$('ftInviteUrl').select();document.execCommand('copy');$('ftCopyInvite').textContent='Copied'}};$('ftShareInvite').onclick=async()=>{if(navigator.share)await navigator.share({title:'Family Tree invitation',text:'View and join our family tree',url});else{$('ftInviteUrl').select();document.execCommand('copy')}}})}
+async function createFamilyInvite(){
+  const msgTarget=()=>{profilePanel.classList.add('open');$('ftProfileInfo').innerHTML=`<div class="ft-account-name">${esc(currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name||currentUser?.email?.split('@')[0]||'Shamloko account')}</div><p>${esc(currentUser?.email||'')}</p><p class="ft-cloud-status">${esc(cloudStatus)}</p>`;const a=document.createElement('div');a.id='ftInviteResult';a.className='ft-invite-result';a.textContent='Preparing your family invitation…';$('ftProfileInfo').appendChild(a);return a};
+  if(readOnly){showToast('Sign in to invite family members');return}
+  const area=msgTarget();
+  try{
+    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!sessionData.session){area.textContent='Your Shamloko session has expired. Please sign in again.';return}
+    currentUser=sessionData.session.user;
+    if(!networkId){
+      const {data:owned,error}=await db.rpc('ft_v2_get_my_network');
+      if(error)throw error;
+      networkId=owned;
+    }
+    if(!networkId){area.textContent='No family network is connected to this account yet. Create your family tree first.';return}
+    // The currently selected family profile is the suggested identity to claim.
+    // The separate landing_person_local_id always returns public viewers to the account owner.
+    const target=current()||people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You')||people[0];
+    if(!target){area.textContent='No family profile is available to invite into.';return}
+    const {data,error}=await db.rpc('ft_v2_create_invite',{p_network_id:networkId,p_person_local_id:target.id});
+    if(error)throw error;
+    const url=location.origin+location.pathname+'?invite='+encodeURIComponent(data);
+    area.innerHTML=`<p>Anyone with this link can view this family tree without an account. To claim the invited profile or contribute, they must sign in or create a Shamloko account.</p><input id="ftInviteUrl" readonly value="${esc(url)}"><button id="ftCopyInvite">Copy invitation link</button><button id="ftShareInvite" class="ft-secondary">Share invitation</button>`;
+    $('ftCopyInvite').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('ftCopyInvite').textContent='Copied'}catch{$('ftInviteUrl').select();document.execCommand('copy');$('ftCopyInvite').textContent='Copied'}};
+    $('ftShareInvite').onclick=async()=>{if(navigator.share)await navigator.share({title:'Family Tree invitation',text:'View and join our family tree',url});else{$('ftInviteUrl').select();document.execCommand('copy')}};
+  }catch(e){area.textContent='Could not create invitation: '+(e?.message||String(e));}
+}
 $('ftAboutBtn').onclick=()=>aboutPanel.classList.add('open');$('ftAboutClose').onclick=()=>aboutPanel.classList.remove('open');$('ftProfileBtn').onclick=showProfile;$('ftProfileClose').onclick=()=>profilePanel.classList.remove('open');$('ftInviteBtnNav').onclick=createFamilyInvite;$('ftProfileInviteBtn').onclick=createFamilyInvite;$('ftProfileLogout').onclick=$('ftSignOutBtn').onclick=async()=>{await db.auth.signOut();localStorage.removeItem('shamlokoFamilyCurrentId');location.href=location.pathname};
 async function enterFamily(fullName){
- hideAuth();readOnly=false;
- if(inviteToken){const {data,error}=await db.rpc('ft_v2_accept_invite',{p_token:inviteToken,p_full_name:fullName});if(error){showAuth('Invitation could not be accepted: '+error.message);return}networkId=data;history.replaceState({},'',location.pathname);inviteToken='';}
- let q=await db.from('ft_networks_v2').select('id,data').order('created_at',{ascending:true}).limit(1).maybeSingle();
- if(q.error){showAuth('Family Tree database is not ready. Run family-tree-supabase-v2.sql in the Shamloko Supabase SQL Editor. '+q.error.message);return}
- if(q.data){networkId=q.data.id;people=Array.isArray(q.data.data)?q.data.data:[];}
- else {
-   let local=[];try{local=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{}
-   const usable=Array.isArray(local)&&local.length>0;
-   people=usable?local:[{id:'person-'+currentUser.id,name:fullName||'My profile',role:'You',photo:'',birth:'',sex:'',order:0,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],linked_user_id:currentUser.id}];
-   const {data,error}=await db.rpc('ft_v2_create_network',{p_name:(fullName||'My')+"'s Family",p_data:people});if(error){showAuth('Could not create your family network: '+error.message);return}networkId=data;
- }
- cloudReady=true;cloudStatus='Connected — syncing';currentId=restoreCurrentId();if(!person(currentId))currentId=people[0]?.id||'';persist();paint();
+  hideAuth();readOnly=false;
+  // If this session came from an invitation, accept that exact family first and load that network by ID.
+  if(inviteToken){
+    const {data:acceptedNetwork,error}=await db.rpc('ft_v2_accept_invite',{p_token:inviteToken,p_full_name:fullName});
+    if(error){showAuth('Your account is signed in, but this invitation could not be linked: '+error.message);return}
+    networkId=acceptedNetwork;
+    history.replaceState({},'',location.pathname);
+    inviteToken='';
+  }
+  let q;
+  if(networkId){q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).single();}
+  else {
+    const {data:myNetwork,error:networkError}=await db.rpc('ft_v2_get_my_network');
+    if(networkError){showAuth('Could not find your Shamloko family network: '+networkError.message);return}
+    if(myNetwork){networkId=myNetwork;q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).single();}
+    else q={data:null,error:null};
+  }
+  if(q.error){showAuth('Could not load your family tree: '+q.error.message);return}
+  if(q.data){networkId=q.data.id;people=Array.isArray(q.data.data)?q.data.data:[];}
+  else {
+    let local=[];try{local=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{}
+    const usable=Array.isArray(local)&&local.length>0;
+    people=usable?local:[{id:'person-'+currentUser.id,name:fullName||'My profile',role:'You',photo:'',birth:'',sex:'',order:0,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],linked_user_id:currentUser.id}];
+    const owner=people.find(x=>x.role==='You')||people[0];if(owner){owner.linked_user_id=currentUser.id;owner.role='You';}
+    const {data:newNetwork,error}=await db.rpc('ft_v2_create_network',{p_name:(fullName||'My')+"'s Family",p_data:people});
+    if(error){showAuth('Could not create your family network: '+error.message);return}networkId=newNetwork;
+  }
+  // Ensure the account identity is independent from whichever relative is currently selected.
+  const myProfile=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You');
+  cloudReady=true;cloudStatus='Connected — syncing';
+  currentId=myProfile?.id||people[0]?.id||'';
+  persist();paint();
 }
 async function startFamilyTree(){
- const {data,error}=await db.auth.getSession();if(error){showAuth(error.message);return}const session=data.session;
- if(!session&&inviteToken){const {data:preview,error:previewError}=await db.rpc('ft_v2_get_invite_tree',{p_token:inviteToken});if(!previewError&&preview){people=Array.isArray(preview.data)?preview.data:[];networkId=preview.network_id;currentId=preview.person_local_id||people[0]?.id||'';readOnly=true;paint();showReadOnlyBanner();return}}
- if(!session){showAuth();return}currentUser=session.user;const fullName=currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email?.split('@')[0]||'Family member';await enterFamily(fullName);
+  const {data,error}=await db.auth.getSession();if(error){showAuth(error.message);return}const session=data.session;
+  if(!session&&inviteToken){
+    const {data:preview,error:previewError}=await db.rpc('ft_v2_get_invite_tree',{p_token:inviteToken});
+    if(!previewError&&preview){people=Array.isArray(preview.data)?preview.data:[];networkId=preview.network_id;currentId=preview.landing_person_local_id||preview.person_local_id||people.find(x=>x.role==='You')?.id||people[0]?.id||'';readOnly=true;paint();showReadOnlyBanner();return}
+    showAuth('This family invitation is invalid or has expired.');return;
+  }
+  if(!session){showAuth();return}
+  currentUser=session.user;
+  const fullName=currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email?.split('@')[0]||'Family member';
+  await enterFamily(fullName);
 }
 // Paint the locally cached family immediately while authentication and cloud data load.
 try{if(localStorage.getItem('shamlokoFamilyRegistered')||localStorage.getItem('shamlokoFamilyCircular'))paint()}catch{}
