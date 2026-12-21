@@ -328,6 +328,25 @@ async function createFamilyInvite(){
   };
 }
 $('ftAboutBtn').onclick=()=>aboutPanel.classList.add('open');$('ftAboutClose').onclick=()=>aboutPanel.classList.remove('open');$('ftProfileBtn').onclick=showProfile;$('ftProfileClose').onclick=()=>profilePanel.classList.remove('open');$('ftInviteBtnNav').onclick=createFamilyInvite;$('ftProfileInviteBtn').onclick=createFamilyInvite;$('ftProfileLogout').onclick=$('ftSignOutBtn').onclick=async()=>{if(cloudChannel){await db.removeChannel(cloudChannel);cloudChannel=null;}if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}await db.auth.signOut();localStorage.removeItem('shamlokoFamilyCurrentId');location.href=location.pathname};
+async function resolveMyNetworkId(){
+  // Resolve the existing cloud network, including older owner records whose
+  // membership row may not have been backfilled yet.
+  let resolverError=null;
+  try{
+    const {data,error}=await db.rpc('ft_v2_get_my_network');
+    if(error)resolverError=error;
+    else if(data)return data;
+  }catch(e){resolverError=e}
+  try{
+    const {data,error}=await db.from('ft_members_v2').select('network_id,role,joined_at')
+      .eq('user_id',currentUser.id).order('joined_at',{ascending:true}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(data?.network_id)return data.network_id;
+  }catch(e){
+    throw new Error('Could not resolve your family network. Run the Family Tree cloud repair SQL, then sign in again. '+(e?.message||String(e))+(resolverError?' (Resolver: '+resolverError.message+')':''));
+  }
+  return null;
+}
 async function enterFamily(fullName){
   hideAuth();readOnly=false;
   // If this session came from an invitation, accept that exact family first and load that network by ID.
@@ -348,26 +367,34 @@ async function enterFamily(fullName){
     cloudReady=true;cloudStatus='Connected — syncing';startRealtimeSync();persist();paint();return;
   }
   let q;
-  if(networkId){q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).maybeSingle();}
-  else {
-    const {data:myNetwork,error:networkError}=await db.rpc('ft_v2_get_my_network');
-    if(networkError){showAuth('Could not find your Shamloko family network: '+networkError.message);return}
-    if(myNetwork){networkId=myNetwork;q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).maybeSingle();}
-    else q={data:null,error:null};
+  if(!networkId){
+    try{networkId=await resolveMyNetworkId();}
+    catch(e){showAuth('Cloud connection could not be established: '+e.message);return}
   }
-  if(q.error){showAuth('Could not load your family tree: '+q.error.message);return}
-  if(q.data){networkId=q.data.id;people=Array.isArray(q.data.data)?q.data.data:[];}
-  else {
+  if(networkId){
+    q=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).maybeSingle();
+    if(q.error){showAuth('Your family network was found, but Supabase would not load it: '+q.error.message);return}
+    if(!q.data){showAuth('Your Shamloko account is listed as a family member, but the family network is not readable. No new tree was created, to protect your existing family data. Run the cloud repair SQL and sign in again.');return}
+    people=Array.isArray(q.data.data)?q.data.data:[];
+  }else{
+    // First cloud connection: move this device's existing tree into Supabase.
     let local=[];try{local=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{}
     const usable=Array.isArray(local)&&local.length>0;
     people=usable?local:[{id:'person-'+currentUser.id,name:fullName||'My profile',role:'You',photo:'',birth:'',sex:'',order:0,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],linked_user_id:currentUser.id}];
-    const owner=people.find(x=>x.role==='You')||people[0];if(owner){owner.linked_user_id=currentUser.id;owner.role='You';}
+    const owner=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You')||people[0];
+    if(owner){owner.linked_user_id=currentUser.id;owner.role='You';}
     const {data:newNetwork,error}=await db.rpc('ft_v2_create_network',{p_name:(fullName||'My')+"'s Family",p_data:people});
-    if(error){showAuth('Could not create your family network: '+error.message);return}networkId=newNetwork;
+    if(error){showAuth('Could not move this device family tree into Supabase: '+error.message);return}
+    networkId=newNetwork;
+    const {data:created,error:verifyError}=await db.from('ft_networks_v2').select('id,data').eq('id',networkId).maybeSingle();
+    if(verifyError||!created){showAuth('Supabase created a family network, but the app could not verify it. Your local data has been kept. '+(verifyError?.message||''));return}
+    people=Array.isArray(created.data)?created.data:people;
   }
-  // Ensure the account identity is independent from whichever relative is currently selected.
+  // Verify the signed-in account can actually write before enabling delete/edit.
+  const {error:writeCheckError}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:people});
+  if(writeCheckError){showAuth('Your family tree loaded, but cloud editing is not enabled for this account: '+writeCheckError.message+'. Local-only editing is blocked.');return}
   const myProfile=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You');
-  cloudReady=true;cloudStatus='Connected — syncing';
+  cloudReady=true;cloudStatus='Connected and verified — saved to Supabase';
   startRealtimeSync();
   currentId=myProfile?.id||people[0]?.id||'';
   persist();paint();
