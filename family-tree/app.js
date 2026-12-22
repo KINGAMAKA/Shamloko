@@ -220,7 +220,7 @@ function openQuick(kind){
  $('quickFields').innerHTML=`${kind==='child'?targetSelector('qChildParent','Whose child are you adding?',p.id)+`<label>Second parent (optional)</label><select id="qChildOtherParent"><option value="">Not recorded</option>${people.filter(x=>x.id!==p.id).map(x=>`<option value="${esc(x.id)}">${esc(x.name||'Unnamed')} · ${esc(x.role||'Family member')}</option>`).join('')}</select>`:''}${kind==='spouse'?targetSelector('qSpouseOf','Whose spouse are you adding?',p.id):''}${['parent','grandparent','greatgrandparent'].includes(kind)?'<label>Parent type</label><select id="qParentType"><option value="father">Father / grandfather</option><option value="mother">Mother / grandmother</option></select>':''}${['grandparent','greatgrandparent'].includes(kind)?'<label>Connect through</label><select id="qThrough"></select>':''}${['grandchild','greatgrandchild'].includes(kind)?'<label>Connect through</label><select id="qThrough"></select>':''}<label>Full name</label><input id="qName" placeholder="Enter full name" value="${esc(existing?.name||'')}"><div class="two"><div><label>Date of birth</label><input id="qBirth" type="date" value="${esc(existing?.birth||'')}"></div><div><label>Sex</label><select id="qSex"><option value="">Select</option><option value="Female">Female</option><option value="Male">Male</option></select></div></div><label>Photo</label><input id="qPhoto" type="file" accept="image/*"><div class="note">${kind==='spouse'?'Select the family member whose spouse you are adding.':kind==='child'?'Select the exact parent. The child will be linked under that person, not automatically under your own profile.':kind==='sibling'?'This person will appear beside '+esc(p.name)+' in the same generation.':kind==='parent'?'This person will be linked as a parent of '+esc(p.name)+'.':kind==='grandparent'?'This person will be linked as a parent of the selected parent.':kind==='greatgrandparent'?'This person will be linked as a parent of the selected grandparent.':kind==='grandchild'?'This person will be linked as a child of the selected child.':kind==='greatgrandchild'?'This person will be linked as a child of the selected grandchild.':'Add a family member.'}</div>`;
  if(kind==='child'){const applySuggestedSecondParent=()=>{const selectedTarget=person($('qChildParent').value);const spouse=spouseOf(selectedTarget);$('qChildOtherParent').value=spouse&&spouse.id!==selectedTarget.id&&((selectedTarget.sex==='Male'&&spouse.sex==='Female')||(selectedTarget.sex==='Female'&&spouse.sex==='Male'))?spouse.id:''};applySuggestedSecondParent();$('qChildParent').addEventListener('change',applySuggestedSecondParent)}
  if(['grandparent','greatgrandparent'].includes(kind)){
-  const options=kind==='grandparent'?[p.fatherId,p.motherId].filter(Boolean).map(id=>person(id)).filter(Boolean):[p.fatherId,p.motherId].filter(Boolean).flatMap(id=>{const par=person(id);return par?[par.fatherId,par.motherId].filter(Boolean).map(pid=>person(pid)).filter(Boolean):[]});
+  const direct=parentsOf(p);const options=kind==='grandparent'?direct:direct.flatMap(par=>parentsOf(par));
   $('qThrough').innerHTML=options.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.role||'parent')})</option>`).join('');
   if(!options.length){showToast(kind==='grandparent'?'Add a parent first':'Add a grandparent first');return}
  }
@@ -233,38 +233,49 @@ function openQuick(kind){
 }
 $('addParent').onclick=()=>openQuick('parent');$('addSibling').onclick=()=>openQuick('sibling');$('addSpouse').onclick=()=>openQuick('spouse');$('addChild').onclick=()=>openQuick('child');$('addGrandparent').onclick=()=>openQuick('grandparent');$('addGreatGrandparent').onclick=()=>openQuick('greatgrandparent');$('addGrandchild').onclick=()=>openQuick('grandchild');$('addGreatGrandchild').onclick=()=>openQuick('greatgrandchild');$('quickCancel').onclick=()=>$('quickModal').classList.remove('open');
 $('quickSave').onclick=async()=>{
- let createdPerson=null;const p=person(editingId),name=$('qName').value.trim();if(!p||!name){showToast('Please enter a name');return}
- const kind=$('quickModal').dataset.kind,file=$('qPhoto').files[0],photo=file?await imageData(file):'',birth=$('qBirth').value,sex=$('qSex').value;
- const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
- if(kind==='sibling'){
-   const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',siblingIds:[p.id]});p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
-   for(const parentId of [p.fatherId,p.motherId]){const parent=person(parentId);if(parent&&!parent.childrenIds.includes(sib.id))parent.childrenIds=[...(parent.childrenIds||[]),sib.id]}
- } else if(kind==='spouse'){
-   const target=person($('qSpouseOf')?.value);if(!target){showToast('Select whose spouse you are adding');return}
-   const sp=makePerson('Spouse',{spouseId:target.id,spouseIds:[target.id]});people.push(sp);target.spouseIds=[...(target.spouseIds||(target.spouseId?[target.spouseId]:[])),sp.id];if(!target.spouseId)target.spouseId=sp.id;spouseSelections[target.id]=sp.id;activeSpouseId=sp.id;createdPerson=sp;
- } else if(['parent','grandparent','greatgrandparent'].includes(kind)){
-   const parentType=$('qParentType').value,isMother=parentType==='mother';let child=p;
-   if(kind!=='parent')child=person($('qThrough').value);if(!child){showToast('Choose a valid family member');return}
-   const key=isMother?'motherId':'fatherId';if(child[key]&&person(child[key])){showToast('That parent is already linked. Edit the existing profile.');return}
-   const role=kind==='parent'?(isMother?'Mother':'Father'):kind==='grandparent'?(isMother?'Grandmother':'Grandfather'):(isMother?'Great-grandmother':'Great-grandfather');
-   const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;createdPerson=ancestor;
-   const other=person(isMother?child.fatherId:child.motherId);if(other){ancestor.spouseId=other.id;ancestor.spouseIds=[other.id];other.spouseId=ancestor.id;other.spouseIds=[...(other.spouseIds||[]),ancestor.id];if(!other.childrenIds.includes(child.id))other.childrenIds=[...(other.childrenIds||[]),child.id]}
- } else if(kind==='child'){
-   const target=person($('qChildParent')?.value);if(!target){showToast('Select whose child you are adding');return}
-   if(target.sex!=='Male'&&target.sex!=='Female'){showToast('Please edit this parent profile and select Male or Female before adding a child.');return}
-   const otherId=$('qChildOtherParent')?.value||'';const other=otherId?person(otherId):null;
-   if(other&&other.id===target.id){showToast('The second parent must be a different profile');return}
-   if(other&&(!['Male','Female'].includes(other.sex)||other.sex===target.sex)){showToast('The second parent must have the complementary parent sex. You can leave this field unassigned.');return}
-   const fatherId=target.sex==='Male'?target.id:(other?.sex==='Male'?other.id:'');const motherId=target.sex==='Female'?target.id:(other?.sex==='Female'?other.id:'');
-   const child=makePerson('Child',{fatherId,motherId,childrenIds:[]});
-   people.push(child);createdPerson=child;
-   target.childrenIds=[...new Set([...(target.childrenIds||[]),child.id])];
-   if(other)other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])];
- } else if(kind==='grandchild'||kind==='greatgrandchild'){
-   const parent=person($('qThrough').value);if(!parent){showToast('Choose a valid family member');return}
-   const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});people.push(child);createdPerson=child;parent.childrenIds=[...(parent.childrenIds||[]),child.id];
- }
- persist();const committed=await commitFamilyChange();if(!committed)return;$('quickModal').classList.remove('open');if(createdPerson&&kind!=='child')currentId=createdPerson.id;editingId='';closeEditorPanel();paint();showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added')
+ const p=person(editingId),name=$('qName').value.trim(),kind=$('quickModal').dataset.kind;
+ if(!p||!name){showToast('Please enter a name');return}
+ const labels={parent:'parent',sibling:'sibling',spouse:'spouse',child:'child',grandparent:'grandparent',greatgrandparent:'great-grandparent',grandchild:'grandchild',greatgrandchild:'great-grandchild'};
+ if(!window.confirm(`Are you sure you want to add ${name} as ${labels[kind]||'a family member'}?`))return;
+ const btn=$('quickSave'),before=JSON.stringify(people);btn.disabled=true;btn.textContent='Saving…';
+ try{
+  const file=$('qPhoto').files[0],photo=file?await imageData(file):'',birth=$('qBirth').value,sex=$('qSex').value;
+  let createdPerson=null;
+  const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
+  if(kind==='sibling'){
+    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',siblingIds:[p.id]});p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
+    for(const parentId of [p.fatherId,p.motherId]){const parent=person(parentId);if(parent&&!parent.childrenIds.includes(sib.id))parent.childrenIds=[...(parent.childrenIds||[]),sib.id]}
+  }else if(kind==='spouse'){
+    const target=person($('qSpouseOf')?.value);if(!target)throw new Error('Select whose spouse you are adding');
+    const sp=makePerson('Spouse',{spouseId:target.id,spouseIds:[target.id]});people.push(sp);target.spouseIds=[...new Set([...(target.spouseIds||(target.spouseId?[target.spouseId]:[])),sp.id])];if(!target.spouseId)target.spouseId=sp.id;spouseSelections[target.id]=sp.id;activeSpouseId=sp.id;createdPerson=sp;
+  }else if(['parent','grandparent','greatgrandparent'].includes(kind)){
+    const parentType=$('qParentType').value,isMother=parentType==='mother';let child=p;
+    if(kind!=='parent')child=person($('qThrough').value);if(!child)throw new Error('Choose a valid family member');
+    const key=isMother?'motherId':'fatherId';if(child[key]&&person(child[key]))throw new Error('That parent is already linked. Edit the existing profile.');
+    const role=kind==='parent'?(isMother?'Mother':'Father'):kind==='grandparent'?(isMother?'Grandmother':'Grandfather'):(isMother?'Great-grandmother':'Great-grandfather');
+    const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;createdPerson=ancestor;
+    const other=person(isMother?child.fatherId:child.motherId);if(other){ancestor.spouseId=other.id;ancestor.spouseIds=[other.id];other.spouseId=ancestor.id;other.spouseIds=[...new Set([...(other.spouseIds||[]),ancestor.id])];other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])]}
+  }else if(kind==='child'){
+    const target=person($('qChildParent')?.value);if(!target)throw new Error('Select whose child you are adding');
+    if(target.sex!=='Male'&&target.sex!=='Female')throw new Error('Please select Male or Female on the parent profile before adding a child.');
+    const otherId=$('qChildOtherParent')?.value||'',other=otherId?person(otherId):null;
+    if(other&&other.id===target.id)throw new Error('The second parent must be a different profile');
+    if(other&&(!['Male','Female'].includes(other.sex)||other.sex===target.sex))throw new Error('The second parent must have the complementary parent sex.');
+    const fatherId=target.sex==='Male'?target.id:(other?.sex==='Male'?other.id:''),motherId=target.sex==='Female'?target.id:(other?.sex==='Female'?other.id:'');
+    const child=makePerson('Child',{fatherId,motherId,childrenIds:[]});people.push(child);createdPerson=child;
+    target.childrenIds=[...new Set([...(target.childrenIds||[]),child.id])];if(other)other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])];
+  }else if(kind==='grandchild'||kind==='greatgrandchild'){
+    const parent=person($('qThrough').value);if(!parent)throw new Error('Choose a valid family member');
+    const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});people.push(child);createdPerson=child;parent.childrenIds=[...new Set([...(parent.childrenIds||[]),child.id])];
+  }else throw new Error('Unknown family relationship action');
+  persist();const committed=await commitFamilyChange();
+  if(!committed){people=JSON.parse(before);persist();return}
+  $('quickModal').classList.remove('open');
+  if(kind!=='child'&&createdPerson)currentId=createdPerson.id;else currentId=p.id;
+  editingId='';closeEditorPanel();$('ftEmptyNetwork')?.style.setProperty('display','none');hideAuth();$('stage').style.display='';$('ftControls').style.display='grid';paint();
+  showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added');
+ }catch(e){people=JSON.parse(before);persist();showToast(e?.message||'Could not add this family member. Please retry.');console.error('Family relationship save failed:',e)}
+ finally{btn.disabled=false;btn.textContent='Add'}
 };
 async function confirmDeletePerson(personId,relationshipLabel){
   const target=person(personId);if(!target){showToast('This family member could not be found');return}
@@ -293,22 +304,17 @@ $('save').onclick=async()=>{
   const p=person(editingId),card=$('profileList').querySelector('.person-edit-card');
   if(!p||!card)return;
   const value=key=>card.querySelector(`[data-f="${key}"]`)?.value??'';
-  const name=value('name').trim();
-  if(!name){showToast('Please enter a name');return}
-  p.name=name;
-  p.birth=value('birth');
-  p.sex=value('sex');
-  p.role=value('role').trim()||p.role||'Family member';
-  const photoFile=card.querySelector('[data-f="photo"]')?.files?.[0];
-  if(photoFile){try{p.photo=await imageData(photoFile)}catch{showToast('Could not load that photo');return}}
-  persist();
-  const committed=await commitFamilyChange();
-  if(!committed)return;
-  currentId=p.id;
-  editingId='';
-  closeEditorPanel();
-  paint();
-  showToast('Changes saved to the family network');
+  const name=value('name').trim();if(!name){showToast('Please enter a name');return}
+  if(!window.confirm(`Save the changes to ${name}'s profile?`))return;
+  const before=JSON.stringify(people),btn=$('save');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    p.name=name;p.birth=value('birth');p.sex=value('sex');p.role=value('role').trim()||p.role||'Family member';
+    const photoFile=card.querySelector('[data-f="photo"]')?.files?.[0];if(photoFile)p.photo=await imageData(photoFile);
+    persist();const committed=await commitFamilyChange();
+    if(!committed){people=JSON.parse(before);persist();return}
+    currentId=p.id;editingId='';closeEditorPanel();paint();showToast('Changes saved to the family network');
+  }catch(e){people=JSON.parse(before);persist();showToast('Could not save profile: '+(e?.message||String(e)));console.error('Family profile save failed:',e)}
+  finally{btn.disabled=false;btn.textContent='Save changes'}
 };
 $('closeEditor').onclick=closeEditorPanel;
 function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
