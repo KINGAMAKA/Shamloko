@@ -22,7 +22,7 @@ export const rel = {
     const ids = new Set(links.filter(x => x.relationship_type === 'parent' && members.has(x.person_id)).map(x => x.related_person_id));
     return people.filter(p => ids.has(p.id));
   },
-  // Return each ancestor generation expanded to include the siblings of every ancestor.
+  // Expand each ancestor generation to include the siblings of every ancestor.
   ancestorGenerations(id, links, people, maxGenerations = 6) {
     const result = [];
     let previous = rel.parents(id, links, people);
@@ -42,7 +42,22 @@ export const rel = {
     }
     return result;
   },
-  children(id, links, people) { return links.filter(x => x.relationship_type === 'parent' && x.related_person_id === id).map(x => people.find(p => p.id === x.person_id)).filter(Boolean); },
-  spouses(id, links, people) { return links.filter(x => x.relationship_type === 'spouse' && (x.person_id === id || x.related_person_id === id)).map(x => people.find(p => p.id === (x.person_id === id ? x.related_person_id : x.person_id))).filter(Boolean); },
+  // A parent's children row should include the whole sibling group of every
+  // directly linked child. This handles older records where only one sibling
+  // has an explicit parent link and the others are connected by sibling links.
+  children(id, links, people) {
+    const directChildren = links
+      .filter(x => x.relationship_type === 'parent' && x.related_person_id === id)
+      .map(x => people.find(p => p.id === x.person_id))
+      .filter(Boolean);
+    const expanded = new Map();
+    for (const child of directChildren) {
+      for (const member of rel.siblingGroup(child.id, links, people)) expanded.set(member.id, member);
+    }
+    return [...expanded.values()].sort((a,b) => (a.birth_date || '9999').localeCompare(b.birth_date || '9999') || a.full_name.localeCompare(b.full_name));
+  },
+  spouses(id, links, people) {
+    return links.filter(x => x.relationship_type === 'spouse' && (x.person_id === id || x.related_person_id === id)).map(x => people.find(p => p.id === (x.person_id === id ? x.related_person_id : x.person_id))).filter(Boolean);
+  },
   siblings(id, links, people) { return rel.siblingGroup(id, links, people).filter(p => p.id !== id); }
 };
