@@ -67,8 +67,29 @@ function loadPeople(){
   }
   return a;
 }
+function reconcileFamilyGraph(){
+  const byId=new Map(people.filter(Boolean).map(p=>[p.id,p]));
+  const clean=(ids,self)=>[...new Set((Array.isArray(ids)?ids:[]).filter(id=>id&&id!==self&&byId.has(id)))];
+  for(const p of people){
+    p.parentIds=clean(p.parentIds,p.id);p.siblingIds=clean(p.siblingIds,p.id);p.childrenIds=clean(p.childrenIds,p.id);p.spouseIds=clean(p.spouseIds,p.id);
+    p.fatherId=byId.has(p.fatherId)&&p.fatherId!==p.id?p.fatherId:'';p.motherId=byId.has(p.motherId)&&p.motherId!==p.id?p.motherId:'';p.spouseId=byId.has(p.spouseId)&&p.spouseId!==p.id?p.spouseId:'';
+    if(p.fatherId&&!p.parentIds.includes(p.fatherId))p.parentIds.push(p.fatherId);if(p.motherId&&!p.parentIds.includes(p.motherId))p.parentIds.push(p.motherId);if(p.spouseId&&!p.spouseIds.includes(p.spouseId))p.spouseIds.push(p.spouseId);
+  }
+  for(const child of people){
+    for(const parentId of [...new Set([...(child.parentIds||[]),child.fatherId,child.motherId].filter(Boolean))]){const parent=byId.get(parentId);if(!parent)continue;if(!child.parentIds.includes(parent.id))child.parentIds.push(parent.id);if(!parent.childrenIds.includes(child.id))parent.childrenIds.push(child.id);if(parent.sex==='Male'&&!child.fatherId)child.fatherId=parent.id;if(parent.sex==='Female'&&!child.motherId)child.motherId=parent.id;}
+  }
+  for(const p of people){
+    for(const sid of [...p.siblingIds]){const sib=byId.get(sid);if(sib&&!sib.siblingIds.includes(p.id))sib.siblingIds.push(p.id);}
+    const parentIds=new Set(p.parentIds||[]);for(const other of people){if(other.id===p.id)continue;const shared=parentsOf(other).some(par=>parentIds.has(par.id));if(shared&&!p.siblingIds.includes(other.id)){p.siblingIds.push(other.id);if(!other.siblingIds.includes(p.id))other.siblingIds.push(p.id);}}
+  }
+  for(const p of people){for(const sid of [...p.spouseIds]){const sp=byId.get(sid);if(sp){if(!sp.spouseIds.includes(p.id))sp.spouseIds.push(p.id);if(!sp.spouseId)sp.spouseId=p.id;}}}
+  for(const p of people){p.parentIds=clean(p.parentIds,p.id);p.siblingIds=clean(p.siblingIds,p.id);p.childrenIds=clean(p.childrenIds,p.id);p.spouseIds=clean(p.spouseIds,p.id);}
+}
+function profileSignature(p){return [p.name||'',p.birth||'',p.sex||'',p.role||'',p.photo||''].join('|').trim().toLowerCase();}
+function uniquePeople(list){const ids=new Set(),sigs=new Set();return list.filter(x=>{if(!x||!x.id||ids.has(x.id))return false;const sig=profileSignature(x);if(sig&&sigs.has(sig))return false;ids.add(x.id);if(sig)sigs.add(sig);return true;});}
 const $=id=>document.getElementById(id),person=id=>people.find(p=>p.id===id),current=()=>person(currentId);
 function persist(){
+  if(!applyingRemoteUpdate)reconcileFamilyGraph();
   if(!applyingRemoteUpdate)lastLocalChangeAt=Date.now();
   try{localStorage.setItem('shamlokoFamilyCircular',JSON.stringify(people));}catch(e){console.warn('Family cache is full; cloud remains the source of truth.',e)}
   if(currentId && people.some(p=>p.id===currentId)) localStorage.setItem('shamlokoFamilyCurrentId',currentId);
@@ -124,6 +145,7 @@ async function saveCloudNetwork(){
       // This prevents the UI from saying “Added” when a mobile connection drops
       // between the write and the read/repaint cycle.
       while(true){
+        reconcileFamilyGraph();
         await uploadEmbeddedFamilyPhotos();
         const snapshot=JSON.stringify(people);
         let confirmed=false,lastError=null;
@@ -274,10 +296,6 @@ function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family 
  for(const sib of siblings){if(childrenOf(sib).some(x=>x.id===candidate.id)||candidate.fatherId===sib.id||candidate.motherId===sib.id)return gender('Nephew','Niece','Nibling')}
  for(const par of parents){for(const auntUncle of siblingsOf(par)){if(childrenOf(auntUncle).some(x=>x.id===candidate.id)||candidate.fatherId===auntUncle.id||candidate.motherId===auntUncle.id)return 'Cousin'}}
  return candidate.role||'Family member'}
-function uniquePeople(list){
- const seen=new Set();
- return list.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id));
-}
 function sortedFamily(p){return uniquePeople([p,...siblingsOf(p)]).sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
 function windowThree(list,focus){
  const unique=uniquePeople(list);
@@ -301,10 +319,12 @@ function renderBandCards(track,shown,focus,band){
 }
 function addBand(track,list,focus,band){
  if(!list.length){track.innerHTML=`<div class="person-card selected"><div class="placeholder">＋</div><div class="card-caption"><div class="person-name">${band==='children'?'No children yet':band==='parents'?'No parents recorded':'Add family member'}</div><div class="person-role">Edit a profile to add</div></div></div>`;return}
- const shown=band==='siblings'?windowThree(list,focus):(band==='parents'?list:list.slice(0,Math.min(3,list.length)));
+ const cleanList=uniquePeople(list);const shown=band==='siblings'?windowThree(cleanList,focus):cleanList;
  renderBandCards(track,shown,focus,band);
  if(band==='siblings'){
    track.style.width='100%';track.style.transform='none';track.style.gap='8px';
+ }else{
+   track.style.overflowX='auto';track.style.overflowY='hidden';track.style.justifyContent=shown.length>3?'flex-start':'center';track.style.gap='8px';
  }
 }
 function paintSpouseOverlays(p){
