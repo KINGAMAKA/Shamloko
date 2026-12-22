@@ -5,14 +5,7 @@ const authStorage={getItem:k=>{const store=localStorage.getItem('shamloko_rememb
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null,networkId=null,networkOwnerId=null,isNetworkOwner=false,readOnly=false,cloudReady=false,cloudStatus='Not connected',cloudSaveTimer=null,cloudChannel=null,cloudPollTimer=null,refreshInFlight=false,lastLocalChangeAt=0,applyingRemoteUpdate=false,saveInFlight=false,saveQueued=false,cloudWritePromise=Promise.resolve(true),inviteToken=new URLSearchParams(location.search).get('invite')||'',invitePersonId='';
 
-const seed=[
-{id:'me',name:'Meneka',role:'You',photo:'assets/meneka.jpg',birth:'',sex:'Female',order:1,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
-{id:'older',name:'Older brother',role:'Older brother',photo:'assets/older-brother.jpg',birth:'',sex:'Male',order:2,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
-{id:'sister',name:'Sister',role:'Sister',photo:'assets/sister.jpg',birth:'',sex:'Female',order:3,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
-{id:'younger',name:'Younger brother',role:'Younger brother',photo:'assets/younger-brother.jpg',birth:'',sex:'Male',order:0,group:'core',fatherId:'father',motherId:'mother',spouseId:'',childrenIds:[]},
-{id:'father',name:'Father',role:'Father',photo:'',birth:'',sex:'Male',group:'parents',fatherId:'',motherId:'',spouseId:'mother',childrenIds:['me','older','sister','younger']},
-{id:'mother',name:'Mother',role:'Mother',photo:'',birth:'',sex:'Female',group:'parents',fatherId:'',motherId:'',spouseId:'father',childrenIds:['me','older','sister','younger']}
-];
+// No demo/seed family. A family exists only when loaded from the signed-in user's cloud network or created by that user.
 let people=loadPeople(),currentId=restoreCurrentId(),parentFocus='father',childFocus='',editorOpen=false;
 
 function restoreCurrentId(){
@@ -24,7 +17,7 @@ function restoreCurrentId(){
 function loadPeople(){
   let a;
   try{a=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'null')}catch{}
-  a=Array.isArray(a)&&a.length?a:seed.map(x=>({...x,childrenIds:[...x.childrenIds]}));
+  a=Array.isArray(a)?a:[];
   for(const p of a){
     p.childrenIds=Array.isArray(p.childrenIds)?p.childrenIds:[];
     p.parentIds=Array.isArray(p.parentIds)?p.parentIds:[];
@@ -346,7 +339,7 @@ $('quickSave').onclick=async()=>{
   const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',parentIds:[],spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
   if(kind==='sibling'){
     const existingParents=parentsOf(p),parentIds=existingParents.map(x=>x.id);
-    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',parentIds,siblingIds:[p.id]});
+    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',parentIds,siblingIds:[p.id],order:(Number.isFinite(Number(p.order))?Number(p.order):people.length)+0.5});
     p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
     for(const parent of existingParents)parent.childrenIds=[...new Set([...(parent.childrenIds||[]),sib.id])];
   }else if(kind==='spouse'){
@@ -381,7 +374,7 @@ $('quickSave').onclick=async()=>{
   persist();const committed=await commitFamilyChange();
   if(!committed){people=JSON.parse(before);persist();return}
   $('quickModal').classList.remove('open');
-  if(kind==='spouse'){const target=person($('qSpouseOf')?.value);currentId=target?.id||p.id}else if(createdPerson)currentId=createdPerson.id;else currentId=p.id;
+  if(kind==='spouse'){const target=person($('qSpouseOf')?.value);currentId=target?.id||p.id}else currentId=p.id;
   editingId='';closeEditorPanel();$('ftEmptyNetwork')?.style.setProperty('display','none');hideAuth();$('stage').style.display='';$('ftControls').style.display='grid';paint();
   showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added');
  }catch(e){people=JSON.parse(before);persist();showToast(e?.message||'Could not add this family member. Please retry.');console.error('Family relationship save failed:',e)}
@@ -391,6 +384,8 @@ async function confirmDeletePerson(personId,relationshipLabel){
   const target=person(personId);if(!target){showToast('This family member could not be found');return}
   if(!cloudReady||!networkId||readOnly){showToast('Deletion is unavailable until the family cloud is connected.');return}
   const label=relationshipTo(current(),target)||target.role||relationshipLabel||'family member';
+  const targetIsOwner=String(target.linked_user_id||'')===String(networkOwnerId||'') || (target.role==='You'&&String(currentUser?.id||'')===String(networkOwnerId||''));
+  if(targetIsOwner&&people.length>1){showToast('The family network creator must be the last profile deleted. Delete the other family profiles first.');return}
   const action=isNetworkOwner?'permanently delete':'request deletion of';
   if(!window.confirm(`${action} ${target.name} (${label}) from this family network? ${isNetworkOwner?'This removes the family profile and its family links.':'The network creator must approve this deletion first.'} Their Shamloko account will not be deleted.`))return;
   try{
@@ -475,22 +470,26 @@ async function reviewDeletion(requestId,approve){
   catch(e){showToast('Could not '+action+' deletion: '+(e?.message||String(e)))}
 }
 function showNoFamilyNotice(){
-  // Existing accounts must never be sent to first-time family-network onboarding
-  // merely because a relationship save, refresh, or lookup temporarily returned no profiles.
+  // Cloud is authoritative. Never resurrect deleted profiles from localStorage.
   const panel=$('ftEmptyNetwork');
+  if(!Array.isArray(people)||!people.length){
+    try{localStorage.removeItem('shamlokoFamilyCircular');localStorage.removeItem('shamlokoFamilyCurrentId')}catch{}
+    currentId='';
+    if(cloudReady||networkId||isNetworkOwner){showLanding();return}
+    if(panel)panel.style.display='none';
+    $('stage').style.display='';
+    $('ftControls').style.display='grid';
+    showToast('No family profiles are currently available to display.');
+    return;
+  }
   if(panel)panel.style.display='none';
   $('stage').style.display='';
   $('ftControls').style.display='grid';
-  const cached=(()=>{try{return JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{return []}})();
-  if((!Array.isArray(people)||!people.length)&&Array.isArray(cached)&&cached.length)people=cached;
-  if(Array.isArray(people)&&people.length){
-    const savedId=localStorage.getItem('shamlokoFamilyCurrentId');
-    currentId=(savedId&&people.some(x=>x.id===savedId))?savedId:(people.find(x=>String(x.linked_user_id||'')===String(currentUser?.id||''))?.id||people.find(x=>x.role==='You')?.id||people[0].id);
-    paint();
-  }else{
-    showToast('Your account is signed in. No family profiles are currently available; your existing network has not been replaced.');
-  }
+  const savedId=localStorage.getItem('shamlokoFamilyCurrentId');
+  currentId=(savedId&&people.some(x=>x.id===savedId))?savedId:(people.find(x=>String(x.linked_user_id||'')===String(currentUser?.id||''))?.id||people.find(x=>x.role==='You')?.id||people[0].id);
+  paint();
 }
+
 function showLanding(){
   $('stage').style.display='none';$('editor').classList.remove('open');$('landing').style.display='none';
   let panel=$('ftEmptyNetwork');if(!panel){panel=document.createElement('section');panel.id='ftEmptyNetwork';panel.innerHTML='<button type="button" id="ftEmptyClose" class="ft-screen-x" aria-label="Close">×</button><div class="ft-empty-card"><div class="ft-empty-emblem">✧</div><p class="ft-empty-kicker">YOUR FAMILY · YOUR STORY</p><h1>Create a family network</h1><p class="ft-empty-copy">Your family tree is ready for a fresh beginning. Create the first profile to start building your family network.</p><label for="ftNewNetworkName">Your full name</label><input id="ftNewNetworkName" autocomplete="name" placeholder="Enter your name"><label for="ftNewNetworkBirth">Date of birth</label><input id="ftNewNetworkBirth" type="date"><label for="ftNewNetworkSex">Sex</label><select id="ftNewNetworkSex"><option value="">Select</option><option>Female</option><option>Male</option></select><button id="ftCreateNetworkNow">Create family network</button><p id="ftEmptyMessage" class="ft-empty-message"></p></div>';document.body.appendChild(panel)}
@@ -610,6 +609,7 @@ async function enterFamily(fullName,options={}){
     if(q.error){showAuth('Your family network was found, but Supabase would not load it: '+q.error.message);return}
     if(!q.data){showAuth('Your Shamloko account is listed as a family member, but the family network is not readable. No new tree was created, to protect your existing family data. Run the cloud repair SQL and sign in again.');return}
     people=Array.isArray(q.data.data)?q.data.data:[];networkOwnerId=q.data.owner_id;isNetworkOwner=String(networkOwnerId)===String(currentUser.id);
+    if(!people.length){try{localStorage.removeItem('shamlokoFamilyCircular');localStorage.removeItem('shamlokoFamilyCurrentId')}catch{}}
   }else{
     // First cloud connection: import existing local data if present. A genuinely
     // new account is shown the Create a family network screen instead of an empty tree.
@@ -657,9 +657,14 @@ async function startFamilyTree(){
 
 // Full-page profile and network-empty states; retain the approved Version 7 family stage.
 const ftProfileStyle=document.createElement('style');ftProfileStyle.textContent=`
+/* Spouse portraits belong only to the centered sibling card. The overlay is clipped to that frame. */
+.spouse-overlays{left:30%;right:auto;top:3%;width:40%;height:94%;inset-inline-end:auto;overflow:hidden;border-radius:13px;pointer-events:none;}
+.spouse-overlay{right:8px!important;left:auto!important;top:8px!important;transform:none!important;pointer-events:auto;}
+.spouse-overlay:nth-child(2){right:calc(8px + clamp(44px,12vw,62px) + 5px)!important;top:8px!important;}
+.spouse-overlay:nth-child(3){right:calc(8px + 2 * (clamp(44px,12vw,62px) + 5px))!important;top:8px!important;}
+@media(min-width:700px){.spouse-overlays{left:34%;width:32%;}.spouse-overlay{width:70px;height:70px;}.spouse-overlay:nth-child(2){right:83px!important;}.spouse-overlay:nth-child(3){right:159px!important;}}
 .ft-screen-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:220;width:42px;height:42px;border-radius:50%;border:1px solid #d9bd83;background:#10251a;color:#f5e7c7;font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 16px #0005}#ftProfilePanel{position:fixed;z-index:150;inset:0;background:#07140d;display:none;overflow:auto;padding:0!important;align-items:stretch!important;justify-content:stretch!important}#ftProfilePanel.open{display:block!important}.ft-profile-page{min-height:100dvh;color:#f5edda;background:radial-gradient(ellipse at 50% 0%,#254832 0%,#0a1a11 55%,#06100b 100%);padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));}.ft-profile-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:14px 18px;background:#07140df2;border-bottom:1px solid #d9bd8350}.ft-profile-back{width:42px;height:42px;border-radius:50%;border:1px solid #d9bd8377;background:#193522;color:#f1dfba;font-size:30px;line-height:1}.ft-profile-header small,.ft-profile-section-title{font-size:10px;letter-spacing:.17em;color:#d9bd83}.ft-profile-header h2{margin:3px 0 0;font:22px Georgia;color:#f5e7c7}.ft-profile-content{max-width:680px;margin:0 auto;padding:16px;display:grid;gap:14px}.ft-profile-card{background:linear-gradient(145deg,#183624,#0c1b12);border:1px solid #d9bd8355;border-radius:17px;padding:17px;box-shadow:0 12px 30px #0003}.ft-profile-card h3{font:20px Georgia;color:#f3e2bc;margin:10px 0 4px}.ft-profile-card p{font-size:13px;line-height:1.5;color:#e3ddcf;overflow-wrap:anywhere}.ft-profile-muted{font-size:11px!important;color:#bfc8bb!important}.ft-profile-person{display:flex;align-items:center;gap:13px;margin:14px 0}.ft-profile-person img,.ft-profile-person>span{width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid #d9bd83;display:grid;place-items:center;background:#304a35;color:#f1dfba;font:20px Georgia}.ft-profile-person div{display:flex;flex-direction:column;gap:5px}.ft-profile-person strong{font:21px Georgia;color:#f3e2bc}.ft-profile-person small{font-size:11px;color:#d9bd83;text-transform:uppercase;letter-spacing:.1em}.ft-profile-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ft-profile-detail-grid div{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:#06140c80}.ft-profile-detail-grid small{font-size:10px;color:#b9c4b5}.ft-profile-detail-grid b{font-size:12px;color:#f5edda;overflow-wrap:anywhere}.ft-profile-action,.ft-profile-secondary{width:100%;margin-top:9px;padding:12px;border-radius:11px;border:1px solid #d9bd83;background:#d9bd83;color:#10251a;font-weight:700}.ft-profile-secondary{background:transparent;color:#f1dfba}.ft-delete-request{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #d9bd8330}.ft-delete-request>div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}.ft-delete-request strong{font:17px Georgia;color:#f4e6c7}.ft-delete-request small{font-size:10px;color:#c2c9bf}.ft-request-actions{display:flex;gap:6px;flex-shrink:0}.ft-request-actions button{border:1px solid #d9bd83;border-radius:8px;padding:8px 10px;background:#d9bd83;color:#10251a;font-size:11px;font-weight:700}.ft-request-actions .ft-request-reject{background:transparent;color:#f1dfba}.ft-no-requests,.ft-profile-loading{padding:16px 4px;color:#c2c9bf;font-size:12px}#ftEmptyNetwork{position:fixed;z-index:130;inset:0;display:none;place-items:center;overflow:auto;padding:24px;background:radial-gradient(ellipse at 50% 15%,#294d35,#0a1a11 60%,#06100b);color:#f5edda}#ftEmptyNetwork .ft-screen-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:42px;height:42px;margin:0;padding:0;border-radius:50%;border:1px solid #d9bd83;background:#10251a;color:#f5e7c7;font-size:28px;line-height:1;z-index:230}#ftEmptyNetwork .ft-empty-card{width:min(100%,430px);padding:28px 22px;border:1px solid #d9bd8377;border-radius:22px;background:#07150ee8;box-shadow:0 22px 55px #0007}#ftEmptyNetwork .ft-empty-emblem{text-align:center;color:#e3c98f;font:44px Georgia}#ftEmptyNetwork .ft-empty-kicker{text-align:center;color:#d9bd83;font-size:10px;letter-spacing:.2em}#ftEmptyNetwork h1{text-align:center;font:30px Georgia;color:#f4e6c7;margin:10px 0}#ftEmptyNetwork .ft-empty-copy{text-align:center;color:#c8d0c4;font-size:13px;line-height:1.55;margin-bottom:22px}#ftEmptyNetwork label{display:block;margin:12px 0 6px;color:#e8d8b4;font-size:11px}#ftEmptyNetwork input,#ftEmptyNetwork select{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d9bd8366;border-radius:10px;background:#10251a;color:#fff;font-size:14px}#ftEmptyNetwork button{width:100%;margin-top:18px;padding:14px;border:1px solid #e3c98f;border-radius:11px;background:#d9bd83;color:#10251a;font-weight:800}#ftEmptyNetwork button:disabled{opacity:.5}#ftEmptyNetwork .ft-empty-message{color:#f1dfba;font-size:12px;line-height:1.4}
 `;document.head.appendChild(ftProfileStyle);
 
-// Paint the locally cached family immediately while authentication and cloud data load.
-try{if(localStorage.getItem('shamlokoFamilyRegistered')||localStorage.getItem('shamlokoFamilyCircular'))paint()}catch{}
+// The cloud network is authoritative; do not paint stale local profiles before it loads.
 startFamilyTree();
