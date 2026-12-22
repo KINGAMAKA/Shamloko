@@ -112,7 +112,31 @@ $('signOutBtn').onclick=async()=>{stopRealtime();await db.auth.signOut();user=nu
 $('createInviteBtn').onclick=async()=>{try{const token=await createInvite(networkId);const url=`${location.origin}${location.pathname}?invite=${token}&person=${encodeURIComponent(currentId||'')}`;$('inviteOutput').value=url;try{await navigator.clipboard?.writeText(url);}catch(_){}$('inviteMessage').textContent='Invitation created. Share this link; it opens a read-only preview until the recipient joins.';}catch(e){$('inviteMessage').textContent=e.message;}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
 let touchStart=null;
-$('stage').addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
-$('stage').addEventListener('touchend',e=>{if(!touchStart||!currentId)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){const siblings=rel.siblingGroup(currentId,links,people);if(siblings.length>1){const currentIndex=siblings.findIndex(p=>p.id===currentId);const safeIndex=currentIndex<0?0:currentIndex;const step=dx<0?1:-1;const nextIndex=(safeIndex+step+siblings.length)%siblings.length;currentId=siblings[nextIndex].id;paint();}}},{passive:true});
+const stage=$('stage');
+stage.addEventListener('touchstart',e=>{
+  const t=e.touches[0]; touchStart={x:t.clientX,y:t.clientY,time:Date.now(),scrollTop:stage.scrollTop};
+},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!touchStart)return;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-touchStart.x, dy=t.clientY-touchStart.y;
+  touchStart=null;
+  // Ignore taps and tiny movements so profile buttons remain easy to select.
+  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
+  if(Math.abs(dx)>Math.abs(dy)*1.12){
+    // Infinite carousel: after the final sibling, continue at the first (and vice versa).
+    if(!currentId)return;
+    const siblings=rel.siblingGroup(currentId,links,people);
+    if(siblings.length>1){
+      const i=Math.max(0,siblings.findIndex(p=>p.id===currentId));
+      const next=(i+(dx<0?1:-1)+siblings.length)%siblings.length;
+      currentId=siblings[next].id; paint();
+    }
+  }else{
+    // Explicitly navigate generations as well as allowing normal vertical scrolling.
+    const step=Math.max(150,Math.round(stage.clientHeight*0.68));
+    if(Math.abs(stage.scrollTop-touchStart.scrollTop)<4)stage.scrollBy({top:dy<0?step:-step,behavior:'smooth'});
+  }
+},{passive:true});
 db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session.user);else if(inviteToken)loadInvitePreview();else showAuth();});
 db.auth.onAuthStateChange((_event,session)=>{if(session&&(!networkId||readOnly))startApp(session.user);});
