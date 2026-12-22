@@ -247,7 +247,7 @@ function siblingsOf(p){
   return (a.order??999)-(b.order??999);
  });
 }
-function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family member';if(anchor.id===candidate.id)return anchor.role==='You'?'You':'Self';const sex=candidate.sex,gender=(male,female,neutral='Relative')=>sex==='Male'?male:sex==='Female'?female:neutral;const parents=parentsOf(anchor),kids=childrenOf(anchor),siblings=siblingsOf(anchor);if(parents.some(x=>x.id===candidate.id))return candidate.id===anchor.fatherId?'Father':candidate.id===anchor.motherId?'Mother':'Parent';if(kids.some(x=>x.id===candidate.id))return gender('Son','Daughter','Child');if(siblings.some(x=>x.id===candidate.id))return gender('Brother','Sister','Sibling');if(spousesOf(anchor).some(x=>x.id===candidate.id))return 'Spouse';
+function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family member';if(anchor.id===candidate.id){const me=people.find(x=>x.role==='You');if(me&&me.id!==candidate.id)return relationshipTo(me,candidate);return candidate.role==='You'?'You':(candidate.role||'Family member');}const sex=candidate.sex,gender=(male,female,neutral='Relative')=>sex==='Male'?male:sex==='Female'?female:neutral;const parents=parentsOf(anchor),kids=childrenOf(anchor),siblings=siblingsOf(anchor);if(parents.some(x=>x.id===candidate.id))return candidate.id===anchor.fatherId?'Father':candidate.id===anchor.motherId?'Mother':'Parent';if(kids.some(x=>x.id===candidate.id))return gender('Son','Daughter','Child');if(siblings.some(x=>x.id===candidate.id))return gender('Brother','Sister','Sibling');if(spousesOf(anchor).some(x=>x.id===candidate.id))return 'Spouse';
  for(const par of parents){if(parentsOf(par).some(x=>x.id===candidate.id))return gender('Grandfather','Grandmother','Grandparent')}
  for(const par of parents){if(siblingsOf(par).some(x=>x.id===candidate.id))return gender(par.id===anchor.fatherId?'Paternal uncle':'Maternal uncle',par.id===anchor.fatherId?'Paternal aunt':'Maternal aunt','Aunt / uncle')}
  for(const sib of siblings){if(childrenOf(sib).some(x=>x.id===candidate.id)||candidate.fatherId===sib.id||candidate.motherId===sib.id)return gender('Nephew','Niece','Nibling')}
@@ -284,7 +284,12 @@ function addBand(track,list,focus,band){
 function paintSpouseOverlays(p){
  const wrap=$('spouseOverlays');if(!wrap)return;
  const spouses=spousesOf(p);
- wrap.innerHTML=spouses.map((sp,idx)=>{const x=11-(idx%5)*9;const row=Math.floor(idx/5);const y=36+row*10;return `<button type="button" class="spouse-overlay" data-spouse-id="${esc(sp.id)}" aria-label="Open ${esc(sp.name)}'s family tree" title="${esc(sp.name)}" style="left:calc(50% + ${x}%);top:calc(50% - ${y}%);"><span>${sp.photo?`<img src="${esc(sp.photo)}" alt="${esc(sp.name)}" loading="lazy" decoding="async">`:esc(initials(sp.name))}</span></button>`}).join('');
+ // Keep every spouse portrait inside the fixed center card. Arrange them in a compact
+ // row from the card's upper-right corner; if there are many, wrap to a second row.
+ wrap.innerHTML=spouses.map((sp,idx)=>{
+   const col=idx%3,row=Math.floor(idx/3);
+   return `<button type="button" class="spouse-overlay" data-spouse-id="${esc(sp.id)}" aria-label="Open ${esc(sp.name)}'s family tree" title="${esc(sp.name)}" style="--spouse-col:${col};--spouse-row:${row};"><span>${sp.photo?`<img src="${esc(sp.photo)}" alt="${esc(sp.name)}" loading="lazy" decoding="async">`:esc(initials(sp.name))}</span></button>`
+ }).join('');
  wrap.querySelectorAll('[data-spouse-id]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const id=btn.dataset.spouseId;if(!person(id))return;currentId=id;persist();paint()}));
 }
 function paint(){
