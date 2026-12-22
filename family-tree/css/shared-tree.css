@@ -1,0 +1,16 @@
+/* Ancestor generations + invitation preview + mobile vertical browsing */
+#stage{display:flex!important;flex-direction:column;overflow-y:auto!important;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#d9bd8360 transparent;overscroll-behavior:contain}
+#ancestorBands{display:flex;flex-direction:column;flex:none;width:100%}
+#ancestorBands .band.ancestor{height:18vh;min-height:104px;flex:none;opacity:.58;filter:saturate(.65);border-bottom:1px solid #d9bd8318}
+#stage>.band.top{height:23vh;min-height:132px;flex:none}
+#stage>.band.main{height:40vh;min-height:220px;flex:none}
+#stage>.band.bottom{height:23vh;min-height:132px;flex:none}
+#stage>.band .band-track{flex:none;height:100%;min-height:0}
+#stage .band.ancestor .person-card{width:22%;height:76%;opacity:.82}
+#stage .band.ancestor .person-name{font-size:clamp(9px,2.5vw,14px)}
+#stage .band.top .person-card{width:22%;height:76%}
+#readOnlyNotice{flex:none;text-align:center;padding:5px 8px;background:#d9bd8320;color:#ead8b3;font-size:10px;letter-spacing:.04em;border-top:1px solid #d9bd8330}
+#readOnlyNotice[hidden]{display:none!important}
+.bottom-nav button[hidden]{display:none!important}
+.bottom-nav #joinBtn{background:#d9bd83;color:#10251a;font-weight:700}
+@media(max-height:650px){#stage>.band.top{height:22vh;min-height:112px}#stage>.band.main{height:42vh;min-height:190px}#stage>.band.bottom{height:22vh;min-height:112px}#ancestorBands .band.ancestor{height:17vh;min-height:90px}}
