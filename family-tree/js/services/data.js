@@ -3,11 +3,12 @@ export async function getOrCreateNetwork(user) {
   const { data: memberships, error } = await db.from('ft3_memberships').select('network_id, role').eq('user_id', user.id).limit(1);
   if (error) throw error;
   if (memberships?.length) return memberships[0].network_id;
-  const { data: network, error: createError } = await db.from('ft3_networks').insert({ owner_id: user.id, title: 'My Family Network' }).select('id').single();
+  // Create the first network and its owner membership atomically through a
+  // SECURITY DEFINER RPC. This avoids a client-side RLS race during first login.
+  const { data: networkId, error: createError } = await db.rpc('ft3_create_network');
   if (createError) throw createError;
-  const { error: memberError } = await db.from('ft3_memberships').insert({ network_id: network.id, user_id: user.id, role: 'owner', status: 'active' });
-  if (memberError) throw memberError;
-  return network.id;
+  if (!networkId) throw new Error('Supabase did not return the new family network ID.');
+  return networkId;
 }
 export async function loadNetwork(networkId) {
   const [p,l] = await Promise.all([
