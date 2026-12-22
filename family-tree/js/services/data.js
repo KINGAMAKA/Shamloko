@@ -1,10 +1,8 @@
 import { db } from './supabase.js';
 export async function getOrCreateNetwork(user) {
-  const { data: memberships, error } = await db.from('ft3_memberships').select('network_id, role').eq('user_id', user.id).limit(1);
+  const { data: memberships, error } = await db.from('ft3_memberships').select('network_id, role').eq('user_id', user.id).eq('status','active').limit(1);
   if (error) throw error;
   if (memberships?.length) return memberships[0].network_id;
-  // Create the first network and its owner membership atomically through a
-  // SECURITY DEFINER RPC. This avoids a client-side RLS race during first login.
   const { data: networkId, error: createError } = await db.rpc('ft3_create_network');
   if (createError) throw createError;
   if (!networkId) throw new Error('Supabase did not return the new family network ID.');
@@ -18,20 +16,12 @@ export async function loadNetwork(networkId) {
   if (p.error) throw p.error; if (l.error) throw l.error;
   return { people:p.data||[], links:l.data||[] };
 }
-export async function savePerson(networkId, record, relation) {
+export async function savePerson(networkId, record) {
   const payload = { network_id:networkId, full_name:record.full_name.trim(), birth_date:record.birth_date||null, sex:record.sex||null, photo_url:record.photo_url||null, notes:record.notes||null, deceased:!!record.deceased };
-  let personId=record.id;
-  if(personId){ const {error}=await db.from('ft3_people').update(payload).eq('id',personId); if(error)throw error; }
-  else { const {data,error}=await db.from('ft3_people').insert(payload).select('id').single(); if(error)throw error; personId=data.id; }
-  if(relation?.related_person_id && relation.relationship_type){
-    const a=relation.relationship_type==='parent'?personId:personId;
-    const b=relation.related_person_id;
-    const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:a,related_person_id:b,relationship_type:relation.relationship_type,created_by:(await db.auth.getUser()).data.user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
-    if(error)throw error;
-  }
-  return personId;
+  if (record.id) { const {error} = await db.from('ft3_people').update(payload).eq('id',record.id); if (error) throw error; return record.id; }
+  const {data,error} = await db.from('ft3_people').insert(payload).select('id').single(); if (error) throw error; return data.id;
 }
-export async function deletePerson(networkId,id){
-  const {error}=await db.from('ft3_people').delete().eq('network_id',networkId).eq('id',id); if(error)throw error;
-}
-export async function createInvite(networkId){ const {data,error}=await db.rpc('ft3_create_invite',{p_network_id:networkId}); if(error)throw error; return data; }
+export async function deletePerson(networkId,id) { const {error}=await db.from('ft3_people').delete().eq('network_id',networkId).eq('id',id); if(error)throw error; }
+export async function createInvite(networkId) { const {data,error}=await db.rpc('ft3_create_invite',{p_network_id:networkId}); if(error)throw error; return data; }
+export async function previewInvite(token) { const {data,error}=await db.rpc('ft3_preview_invite',{p_token:token}); if(error)throw error; if(!data)throw new Error('This invitation is invalid or has expired.'); return data; }
+export async function joinInvite(token) { const {data,error}=await db.rpc('ft3_join_invite',{p_token:token}); if(error)throw error; if(!data)throw new Error('Could not join this family network.'); return data; }
