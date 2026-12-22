@@ -9,11 +9,9 @@ function rowCards(list, centerId = null) {
   if (!list.length) return '';
   let center = list.findIndex(p => p.id === centerId); if (center < 0) center = Math.floor(list.length / 2);
   const count = list.length;
-  const spread = count > 1 ? Math.min(1, 2.4 / (count - 1)) : 1;
-  return list.map((p,i) => {
-    let offset = (i - center) * spread;
-    return card(p, Boolean(centerId && p.id === centerId), offset);
-  }).join('');
+  // Keep cards separated on small screens while allowing larger families to fit.
+  const spread = count > 1 ? Math.min(1.12, 3.15 / (count - 1)) : 1;
+  return list.map((p,i) => card(p, Boolean(centerId && p.id === centerId), (i - center) * spread)).join('');
 }
 export function renderTree({ people, links, currentId, onSelect }) {
   const current = people.find(p => p.id === currentId) || people[0];
