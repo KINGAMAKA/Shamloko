@@ -90,6 +90,20 @@ async function uploadEmbeddedFamilyPhotos(){
     p.photo=data.publicUrl;
   }
 }
+function canonicalJson(value){
+  if(Array.isArray(value))return '['+value.map(canonicalJson).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalJson(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+}
+async function verifyCloudSnapshot(snapshot,attempts=3){
+  const expected=canonicalJson(JSON.parse(snapshot));
+  for(let attempt=0;attempt<attempts;attempt++){
+    const {data,error}=await db.from('ft_networks_v2').select('data').eq('id',networkId).maybeSingle();
+    if(!error&&data&&canonicalJson(Array.isArray(data.data)?data.data:[])===expected)return true;
+    if(attempt<attempts-1)await new Promise(r=>setTimeout(r,350*(attempt+1)));
+  }
+  return false;
+}
 async function saveCloudNetwork(){
   clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
   if(!cloudReady||!networkId||readOnly||applyingRemoteUpdate)return false;
@@ -97,7 +111,7 @@ async function saveCloudNetwork(){
     saveQueued=true;
     return cloudWritePromise.then(async ok=>{
       if(!ok)return false;
-      if(saveQueued||cloudSaveTimer||JSON.stringify(people)!==lastCommittedSnapshot)return saveCloudNetwork();
+      if(saveQueued||cloudSaveTimer||canonicalJson(people)!==canonicalJson(JSON.parse(lastCommittedSnapshot||'null')))return saveCloudNetwork();
       return true;
     });
   }
@@ -105,13 +119,26 @@ async function saveCloudNetwork(){
   cloudWritePromise=(async()=>{
     let ok=true;
     try{
-      // Drain every local change in order. A save is not reported as successful
-      // until Supabase acknowledges the RPC; newer local edits are sent next.
+      // A relationship change is only considered successful after Supabase has
+      // accepted the write AND a fresh read confirms the exact family snapshot.
+      // This prevents the UI from saying “Added” when a mobile connection drops
+      // between the write and the read/repaint cycle.
       while(true){
         await uploadEmbeddedFamilyPhotos();
         const snapshot=JSON.stringify(people);
-        const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:JSON.parse(snapshot)});
-        if(error){ok=false;cloudStatus='Sync failed';console.error('Family Tree cloud save failed:',error);showToast('Could not save to family cloud: '+error.message);break;}
+        let confirmed=false,lastError=null;
+        for(let attempt=0;attempt<3&&!confirmed;attempt++){
+          const {error}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:JSON.parse(snapshot)});
+          if(error){lastError=error;await new Promise(r=>setTimeout(r,300*(attempt+1)));continue}
+          confirmed=await verifyCloudSnapshot(snapshot,3);
+        }
+        if(!confirmed){
+          ok=false;cloudStatus='Sync failed';
+          const message=lastError?.message||'Supabase did not confirm the family change';
+          console.error('Family Tree cloud save was not confirmed:',message);
+          showToast('The family change was not confirmed. Please try again.');
+          break;
+        }
         lastCommittedSnapshot=snapshot;
         cloudStatus='Saved to family cloud';
         if(snapshot===JSON.stringify(people))break;
@@ -122,9 +149,10 @@ async function saveCloudNetwork(){
   const ok=await cloudWritePromise;
   saveInFlight=false;
   if(ok){
-    if(saveQueued||JSON.stringify(people)!==lastCommittedSnapshot){saveQueued=false;return saveCloudNetwork();}
-    // Refresh after the write settles so a concurrent remote change is not hidden.
-    setTimeout(()=>refreshCloudNetwork('after successful save'),150);
+    if(saveQueued||canonicalJson(people)!==canonicalJson(JSON.parse(lastCommittedSnapshot||'null'))){saveQueued=false;return saveCloudNetwork();}
+    // The confirmed read is the source of truth. Do not immediately replace the
+    // freshly-painted tree with a possibly stale realtime/poll response.
+    setTimeout(()=>refreshCloudNetwork('after confirmed save'),700);
   }
   return ok;
 }
@@ -246,13 +274,18 @@ function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family 
  for(const sib of siblings){if(childrenOf(sib).some(x=>x.id===candidate.id)||candidate.fatherId===sib.id||candidate.motherId===sib.id)return gender('Nephew','Niece','Nibling')}
  for(const par of parents){for(const auntUncle of siblingsOf(par)){if(childrenOf(auntUncle).some(x=>x.id===candidate.id)||candidate.fatherId===auntUncle.id||candidate.motherId===auntUncle.id)return 'Cousin'}}
  return candidate.role||'Family member'}
-function sortedFamily(p){return [p,...siblingsOf(p)].sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
+function uniquePeople(list){
+ const seen=new Set();
+ return list.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id));
+}
+function sortedFamily(p){return uniquePeople([p,...siblingsOf(p)]).sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
 function windowThree(list,focus){
- if(!list.length)return[];
- if(list.length===1)return [list[0]];
- let i=list.findIndex(x=>x.id===focus);if(i<0)i=0;
- if(list.length===2)return [list[(i+1)%2],list[i]];
- return [list[(i-1+list.length)%list.length],list[i],list[(i+1)%list.length]];
+ const unique=uniquePeople(list);
+ if(!unique.length)return[];
+ if(unique.length===1)return [unique[0]];
+ let i=unique.findIndex(x=>x.id===focus);if(i<0)i=0;
+ if(unique.length===2)return [unique[i===0?1:0],unique[i]];
+ return [unique[(i-1+unique.length)%unique.length],unique[i],unique[(i+1)%unique.length]];
 }
 function renderBandCards(track,shown,focus,band){
  const currentPerson=current();
@@ -339,8 +372,18 @@ $('quickSave').onclick=async()=>{
   const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',parentIds:[],spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
   if(kind==='sibling'){
     const existingParents=parentsOf(p),parentIds=existingParents.map(x=>x.id);
-    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',parentIds,siblingIds:[p.id],order:(Number.isFinite(Number(p.order))?Number(p.order):people.length)+0.5});
-    p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
+    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',parentIds,siblingIds:[p.id],order:(Number.isFinite(Number(p.order))?Number(p.order)+0.5:people.length)});
+    people.push(sib);createdPerson=sib;
+    // Keep the sibling relationship symmetric and connect the new sibling to
+    // every existing sibling, not only the profile that opened the editor.
+    for(const member of people){
+      if(member.id===sib.id)continue;
+      const shared=existingParents.length>0 && parentsOf(member).some(par=>parentIds.includes(par.id));
+      if(member.id===p.id||shared){
+        member.siblingIds=[...new Set([...(member.siblingIds||[]),sib.id])];
+        sib.siblingIds=[...new Set([...(sib.siblingIds||[]),member.id])];
+      }
+    }
     for(const parent of existingParents)parent.childrenIds=[...new Set([...(parent.childrenIds||[]),sib.id])];
   }else if(kind==='spouse'){
     const target=person($('qSpouseOf')?.value);if(!target)throw new Error('Select whose spouse you are adding');
@@ -353,7 +396,7 @@ $('quickSave').onclick=async()=>{
     if(kind!=='parent')child=person($('qThrough').value);if(!child)throw new Error('Choose a valid family member');
     const key=isMother?'motherId':'fatherId';if(child[key]&&person(child[key]))throw new Error('That parent is already linked. Edit the existing profile.');
     const role=kind==='parent'?(isMother?'Mother':'Father'):kind==='grandparent'?(isMother?'Grandmother':'Grandfather'):(isMother?'Great-grandmother':'Great-grandfather');
-    const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;createdPerson=ancestor;
+    const ancestor=makePerson(role,{childrenIds:[child.id]});people.push(ancestor);child[key]=ancestor.id;child.parentIds=[...new Set([...(child.parentIds||[]),ancestor.id])];createdPerson=ancestor;
     const other=person(isMother?child.fatherId:child.motherId);if(other){ancestor.spouseId=other.id;ancestor.spouseIds=[other.id];other.spouseId=ancestor.id;other.spouseIds=[...new Set([...(other.spouseIds||[]),ancestor.id])];other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])]}
   }else if(kind==='child'){
     const target=person($('qChildParent')?.value);if(!target)throw new Error('Select whose child you are adding');
@@ -370,6 +413,7 @@ $('quickSave').onclick=async()=>{
   }else if(kind==='grandchild'||kind==='greatgrandchild'){
     const parent=person($('qThrough').value);if(!parent)throw new Error('Choose a valid family member');
     const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:'',parentIds:[parent.id]});people.push(child);createdPerson=child;parent.childrenIds=[...new Set([...(parent.childrenIds||[]),child.id])];
+    for(const member of people){if(member.id!==child.id&&member.id!==parent.id&&parentsOf(member).some(par=>par.id===parent.id)){member.siblingIds=[...new Set([...(member.siblingIds||[]),child.id])];child.siblingIds=[...new Set([...(child.siblingIds||[]),member.id])];}}
   }else throw new Error('Unknown family relationship action');
   persist();const committed=await commitFamilyChange();
   if(!committed){people=JSON.parse(before);persist();return}
