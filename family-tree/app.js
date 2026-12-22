@@ -173,16 +173,25 @@ window.addEventListener('focus',()=>refreshCloudNetwork('window focus'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCloudNetwork('app resumed')});
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(n){return (n||'Family').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
-function parentOf(p){return (p?.fatherId?person(p.fatherId):null)||(p?.motherId?person(p.motherId):null)}
+function parentOf(p){return parentsOf(p)[0]||null}
 function motherOf(p){return p?.motherId?person(p.motherId):null}
 function spousesOf(p){return (p?.spouseIds?.length?p.spouseIds:(p?.spouseId?[p.spouseId]:[])).map(person).filter(Boolean)}
 function spouseOf(p){const list=spousesOf(p);return list.find(x=>x.id===spouseSelections[p?.id])||list[0]||null}
 let activeSpouseId='';const spouseSelections={};
 function childrenOf(p){if(!p)return[];const ids=new Set([...(p.childrenIds||[]),...people.filter(x=>x.fatherId===p.id||x.motherId===p.id).map(x=>x.id)]);return [...ids].map(person).filter(Boolean)}
 function nextGenerationOf(p){return childrenOf(p)}
-function parentsOf(p){return [p?.fatherId,p?.motherId].filter(Boolean).map(person).filter(Boolean)}
+function parentsOf(p){
+ if(!p)return[];
+ const ids=new Set([p.fatherId,p.motherId,...(Array.isArray(p.parentIds)?p.parentIds:[])].filter(Boolean));
+ // Recover relationships already recorded from the parent side. This is essential
+ // for older records where parent.childrenIds exists but child.fatherId/motherId is blank.
+ for(const candidate of people){
+  if(candidate.id!==p.id&&Array.isArray(candidate.childrenIds)&&candidate.childrenIds.includes(p.id))ids.add(candidate.id);
+ }
+ return [...ids].map(person).filter(Boolean);
+}
 function ancestorsForView(p){const direct=parentsOf(p),grandparents=direct.flatMap(parent=>parentsOf(parent));const seen=new Set();return [...direct,...grandparents].filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true})}
-function isAncestorOf(ancestor,descendant){if(!ancestor||!descendant)return false;const seen=new Set(),stack=[descendant];while(stack.length){const node=stack.pop();if(!node||seen.has(node.id))continue;seen.add(node.id);for(const id of [node.fatherId,node.motherId].filter(Boolean)){if(id===ancestor.id)return true;const par=person(id);if(par)stack.push(par)}}return false}
+function isAncestorOf(ancestor,descendant){if(!ancestor||!descendant)return false;const seen=new Set(),stack=[descendant];while(stack.length){const node=stack.pop();if(!node||seen.has(node.id))continue;seen.add(node.id);for(const par of parentsOf(node)){if(par.id===ancestor.id)return true;stack.push(par)}}return false}
 function siblingsOf(p){if(!p)return[];return people.filter(x=>{if(x.id===p.id||isAncestorOf(x,p)||isAncestorOf(p,x))return false;const explicit=(p.siblingIds||[]).includes(x.id)||(x.siblingIds||[]).includes(p.id);const shared=(p.fatherId&&x.fatherId===p.fatherId)||(p.motherId&&x.motherId===p.motherId);const xParents=parentsOf(x);const isNibling=xParents.some(par=>siblingsOfRaw(p).some(sib=>sib.id===par.id));return Boolean((explicit||shared)&&!isNibling)}).sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
 function siblingsOfRaw(p){if(!p)return[];return people.filter(x=>x.id!==p.id&&((p.fatherId&&x.fatherId===p.fatherId)||(p.motherId&&x.motherId===p.motherId)||(p.siblingIds||[]).includes(x.id)||(x.siblingIds||[]).includes(p.id)))}
 function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family member';if(anchor.id===candidate.id)return anchor.role==='You'?'You':'Self';const sex=candidate.sex,gender=(male,female,neutral='Relative')=>sex==='Male'?male:sex==='Female'?female:neutral;const parents=parentsOf(anchor),kids=childrenOf(anchor),siblings=siblingsOf(anchor);if(parents.some(x=>x.id===candidate.id))return candidate.id===anchor.fatherId?'Father':candidate.id===anchor.motherId?'Mother':'Parent';if(kids.some(x=>x.id===candidate.id))return gender('Son','Daughter','Child');if(siblings.some(x=>x.id===candidate.id))return gender('Brother','Sister','Sibling');if(spousesOf(anchor).some(x=>x.id===candidate.id))return 'Spouse';
@@ -241,13 +250,16 @@ $('quickSave').onclick=async()=>{
  try{
   const file=$('qPhoto').files[0],photo=file?await imageData(file):'',birth=$('qBirth').value,sex=$('qSex').value;
   let createdPerson=null;
-  const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
+  const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',parentIds:[],spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
   if(kind==='sibling'){
     const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',siblingIds:[p.id]});p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
     for(const parentId of [p.fatherId,p.motherId]){const parent=person(parentId);if(parent&&!parent.childrenIds.includes(sib.id))parent.childrenIds=[...(parent.childrenIds||[]),sib.id]}
   }else if(kind==='spouse'){
     const target=person($('qSpouseOf')?.value);if(!target)throw new Error('Select whose spouse you are adding');
-    const sp=makePerson('Spouse',{spouseId:target.id,spouseIds:[target.id]});people.push(sp);target.spouseIds=[...new Set([...(target.spouseIds||(target.spouseId?[target.spouseId]:[])),sp.id])];if(!target.spouseId)target.spouseId=sp.id;spouseSelections[target.id]=sp.id;activeSpouseId=sp.id;createdPerson=sp;
+    const sp=makePerson('Spouse',{spouseId:target.id,spouseIds:[target.id]});people.push(sp);
+    target.spouseIds=[...new Set([...(target.spouseIds||(target.spouseId?[target.spouseId]:[])),sp.id])];
+    if(!target.spouseId)target.spouseId=sp.id;
+    spouseSelections[target.id]=sp.id;activeSpouseId=sp.id;createdPerson=sp;
   }else if(['parent','grandparent','greatgrandparent'].includes(kind)){
     const parentType=$('qParentType').value,isMother=parentType==='mother';let child=p;
     if(kind!=='parent')child=person($('qThrough').value);if(!child)throw new Error('Choose a valid family member');
@@ -257,13 +269,16 @@ $('quickSave').onclick=async()=>{
     const other=person(isMother?child.fatherId:child.motherId);if(other){ancestor.spouseId=other.id;ancestor.spouseIds=[other.id];other.spouseId=ancestor.id;other.spouseIds=[...new Set([...(other.spouseIds||[]),ancestor.id])];other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])]}
   }else if(kind==='child'){
     const target=person($('qChildParent')?.value);if(!target)throw new Error('Select whose child you are adding');
-    if(target.sex!=='Male'&&target.sex!=='Female')throw new Error('Please select Male or Female on the parent profile before adding a child.');
     const otherId=$('qChildOtherParent')?.value||'',other=otherId?person(otherId):null;
     if(other&&other.id===target.id)throw new Error('The second parent must be a different profile');
-    if(other&&(!['Male','Female'].includes(other.sex)||other.sex===target.sex))throw new Error('The second parent must have the complementary parent sex.');
-    const fatherId=target.sex==='Male'?target.id:(other?.sex==='Male'?other.id:''),motherId=target.sex==='Female'?target.id:(other?.sex==='Female'?other.id:'');
-    const child=makePerson('Child',{fatherId,motherId,childrenIds:[]});people.push(child);createdPerson=child;
-    target.childrenIds=[...new Set([...(target.childrenIds||[]),child.id])];if(other)other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])];
+    if(other&&['Male','Female'].includes(target.sex)&&['Male','Female'].includes(other.sex)&&other.sex===target.sex)
+      throw new Error('The two recorded parents cannot both have the same parent sex. Check their profiles.');
+    const parentIds=[target.id,...(other?[other.id]:[])];
+    const fatherId=target.sex==='Male'?target.id:(other?.sex==='Male'?other.id:'');
+    const motherId=target.sex==='Female'?target.id:(other?.sex==='Female'?other.id:'');
+    const child=makePerson('Child',{fatherId,motherId,parentIds,childrenIds:[]});people.push(child);createdPerson=child;
+    target.childrenIds=[...new Set([...(target.childrenIds||[]),child.id])];
+    if(other)other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])];
   }else if(kind==='grandchild'||kind==='greatgrandchild'){
     const parent=person($('qThrough').value);if(!parent)throw new Error('Choose a valid family member');
     const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});people.push(child);createdPerson=child;parent.childrenIds=[...new Set([...(parent.childrenIds||[]),child.id])];
@@ -271,7 +286,7 @@ $('quickSave').onclick=async()=>{
   persist();const committed=await commitFamilyChange();
   if(!committed){people=JSON.parse(before);persist();return}
   $('quickModal').classList.remove('open');
-  if(kind!=='child'&&createdPerson)currentId=createdPerson.id;else currentId=p.id;
+  if(createdPerson)currentId=createdPerson.id;else currentId=p.id;
   editingId='';closeEditorPanel();$('ftEmptyNetwork')?.style.setProperty('display','none');hideAuth();$('stage').style.display='';$('ftControls').style.display='grid';paint();
   showToast(kind==='spouse'?'Spouse added':kind==='sibling'?'Sibling added':kind.includes('grand')?'Family generation added':kind==='parent'?'Parent added':'Child added');
  }catch(e){people=JSON.parse(before);persist();showToast(e?.message||'Could not add this family member. Please retry.');console.error('Family relationship save failed:',e)}
@@ -367,7 +382,19 @@ async function reviewDeletion(requestId,approve){
 function showLanding(){
   $('stage').style.display='none';$('editor').classList.remove('open');$('landing').style.display='none';
   let panel=$('ftEmptyNetwork');if(!panel){panel=document.createElement('section');panel.id='ftEmptyNetwork';panel.innerHTML='<button type="button" id="ftEmptyClose" class="ft-screen-x" aria-label="Close">×</button><div class="ft-empty-card"><div class="ft-empty-emblem">✧</div><p class="ft-empty-kicker">YOUR FAMILY · YOUR STORY</p><h1>Create a family network</h1><p class="ft-empty-copy">Your family tree is ready for a fresh beginning. Create the first profile to start building your family network.</p><label for="ftNewNetworkName">Your full name</label><input id="ftNewNetworkName" autocomplete="name" placeholder="Enter your name"><label for="ftNewNetworkBirth">Date of birth</label><input id="ftNewNetworkBirth" type="date"><label for="ftNewNetworkSex">Sex</label><select id="ftNewNetworkSex"><option value="">Select</option><option>Female</option><option>Male</option></select><button id="ftCreateNetworkNow">Create family network</button><p id="ftEmptyMessage" class="ft-empty-message"></p></div>';document.body.appendChild(panel)}
-  panel.style.display='grid';$('ftControls').style.display='none';$('ftEmptyClose').onclick=async()=>{if(cloudChannel)await db.removeChannel(cloudChannel);if(cloudPollTimer)clearInterval(cloudPollTimer);await db.auth.signOut();location.href=location.pathname};
+  panel.style.display='grid';$('ftControls').style.display='none';$('ftEmptyClose').onclick=()=>{
+    // Closing this recovery/creation panel must never sign the user out or destroy
+    // the existing session. Restore any known family data immediately.
+    let cached=[];try{cached=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{}
+    if((Array.isArray(people)&&people.length)||(Array.isArray(cached)&&cached.length)){
+      if(!people.length)people=cached;
+      panel.style.display='none';$('stage').style.display='';$('ftControls').style.display='grid';
+      currentId=currentId&&person(currentId)?currentId:(people.find(x=>String(x.linked_user_id||'')===String(currentUser?.id||''))?.id||people.find(x=>x.role==='You')?.id||people[0]?.id||'');
+      paint();return;
+    }
+    panel.style.display='none';$('stage').style.display='';$('ftControls').style.display='grid';
+    showToast('No family profiles are currently available to display.');
+  };
   $('ftCreateNetworkNow').onclick=async()=>{
     if(!isNetworkOwner){$('ftEmptyMessage').textContent='Only the family network creator can start this network again.';return}
     const name=$('ftNewNetworkName').value.trim();if(!name){$('ftEmptyMessage').textContent='Please enter your full name.';return}
@@ -422,8 +449,18 @@ async function resolveMyNetworkId(){
     if(error)throw error;
     if(data?.network_id)return data.network_id;
   }catch(e){
-    throw new Error('Could not resolve your family network. Run the Family Tree cloud repair SQL, then sign in again. '+(e?.message||String(e))+(resolverError?' (Resolver: '+resolverError.message+')':''));
+    // Keep looking: older network owners may have no backfilled membership row.
+    resolverError=resolverError||e;
   }
+  try{
+    const {data,error}=await db.from('ft_networks_v2')
+      .select('id').eq('owner_id',currentUser.id).limit(1).maybeSingle();
+    if(error)throw error;
+    if(data?.id)return data.id;
+  }catch(e){
+    resolverError=resolverError||e;
+  }
+  if(resolverError)throw new Error('Could not resolve your family network. Existing owner and membership records were checked. '+(resolverError.message||String(resolverError)));
   return null;
 }
 async function enterFamily(fullName){
@@ -477,7 +514,7 @@ async function enterFamily(fullName){
   // Verify the signed-in account can actually write before enabling delete/edit.
   const {error:writeCheckError}=await db.rpc('ft_v2_save_network',{p_network_id:networkId,p_data:people});
   if(writeCheckError){showAuth('Your family tree loaded, but cloud editing is not enabled for this account: '+writeCheckError.message+'. Local-only editing is blocked.');return}
-  const myProfile=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You');
+  const myProfile=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You')||people[0]||null;
   cloudReady=true;cloudStatus='Connected and verified — saved to Supabase';
   startRealtimeSync();
   currentId=myProfile?.id||people[0]?.id||'';
