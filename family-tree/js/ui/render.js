@@ -29,15 +29,15 @@ export function renderTree({ people, links, currentId, onSelect }) {
   const siblings = rel.siblingGroup(current.id, links, people);
   const children = rel.children(current.id, links, people);
   const spouses = rel.spouses(current.id, links, people);
-  $('parentTrack').innerHTML = parentRow.length ? rowCards(parentRow) : '<div class="empty">Add your parents</div>';
+  $('parentTrack').innerHTML = parentRow.length ? rowCards(parentRow, parents[0]?.id || parentRow[Math.floor(parentRow.length/2)]?.id) : '<div class="empty">Add your parents</div>';
   $('siblingTrack').innerHTML = rowCards(siblings, current.id);
-  $('childrenTrack').innerHTML = children.length ? rowCards(children) : '<div class="empty">No children added</div>';
+  $('childrenTrack').innerHTML = children.length ? rowCards(children, children[Math.floor(children.length/2)]?.id) : '<div class="empty">No children added</div>';
   if (ancestorHost) {
     const generations = rel.ancestorGenerations(current.id, links, people).slice(1).reverse();
     ancestorHost.innerHTML = generations.map((row, index) => {
       const depth = generations.length - index + 1;
       const label = depth === 2 ? 'GRANDPARENTS & THEIR SIBLINGS' : depth === 3 ? 'GREAT-GRANDPARENTS & THEIR SIBLINGS' : `${'GREAT-'.repeat(depth-2)}GRANDPARENTS & THEIR SIBLINGS`;
-      return `<section class="band ancestor"><div class="band-label">${label}</div><div class="band-track">${rowCards(row)}</div></section>`;
+      return `<section class="band ancestor"><div class="band-label">${label}</div><div class="band-track">${rowCards(row, row[Math.floor(row.length/2)]?.id)}</div></section>`;
     }).join('');
   }
   const spouseButton = $('spouseChip');
