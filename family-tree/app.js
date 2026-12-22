@@ -19,7 +19,38 @@ function openEditor(person=null,mode='parent'){
  $('savePersonBtn').onclick=saveEditor;open('editorOverlay');
 }
 async function saveEditor(){const name=$('f_name').value.trim();if(!name){toast('Please enter a name');return;}try{let photo=people.find(p=>p.id===editingId)?.photo_url||null;const file=$('f_photo').files[0];if(file){if(file.size>5*1024*1024)throw new Error('Choose a photo under 5 MB');const path=`${networkId}/${crypto.randomUUID()}-${file.name.replace(/[^a-z0-9.]/gi,'_')}`;const {error}=await db.storage.from('ft3-photos').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;photo=db.storage.from('ft3-photos').getPublicUrl(path).data.publicUrl;}
- const relation=$('f_relation').value;let related=$('f_related').value;if(editingId){await savePerson(networkId,{id:editingId,full_name:name,birth_date:$('f_birth').value,sex:$('f_sex').value,photo_url:photo,notes:$('f_notes').value,deceased:$('f_deceased').checked},null);currentId=editingId;}else{if(!related)related=currentId;if(!related && relation!=='root')throw new Error('Select an existing family member first.');let personId=await savePerson(networkId,{full_name:name,birth_date:$('f_birth').value,sex:$('f_sex').value,photo_url:photo,notes:$('f_notes').value,deceased:$('f_deceased').checked},null);let childId=personId,parentId=related;if(relation==='root'){currentId=personId;}else if(relation==='parent'){childId=currentId;parentId=personId;}if(relation==='child'){childId=personId;parentId=currentId;}if(relation==='sibling'){const common=rel.parents(currentId,links,people);for(const par of common)await db.from('ft3_relationships').upsert({network_id:networkId,person_id:personId,related_person_id:par.id,relationship_type:'parent',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});for(const [a,b] of [[personId,currentId],[currentId,personId]]){const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:a,related_person_id:b,relationship_type:'sibling',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});if(error)throw error;}}else if(relation==='spouse'){const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:personId,related_person_id:currentId,relationship_type:'spouse',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});if(error)throw error;}else if(relation!=='root'){const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:childId,related_person_id:parentId,relationship_type:'parent',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});if(error)throw error;}if(relation==='spouse')currentId=related;else if(relation!=='root')currentId=personId;}
+ const relation=$('f_relation').value;let related=$('f_related').value;if(editingId){await savePerson(networkId,{id:editingId,full_name:name,birth_date:$('f_birth').value,sex:$('f_sex').value,photo_url:photo,notes:$('f_notes').value,deceased:$('f_deceased').checked},null);currentId=editingId;}else{if(!related)related=currentId;if(!related && relation!=='root')throw new Error('Select an existing family member first.');let personId=await savePerson(networkId,{full_name:name,birth_date:$('f_birth').value,sex:$('f_sex').value,photo_url:photo,notes:$('f_notes').value,deceased:$('f_deceased').checked},null);let childId=personId,parentId=related;if(relation==='root'){currentId=personId;}else if(relation==='parent'){childId=currentId;parentId=personId;}if(relation==='child'){childId=personId;parentId=currentId;}
+ if(relation==='sibling'){
+   const group=rel.siblingGroup(currentId,links,people);
+   const commonParents=rel.parents(currentId,links,people);
+   for(const par of commonParents){
+     const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:personId,related_person_id:par.id,relationship_type:'parent',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
+     if(error)throw error;
+   }
+   // Connect the new sibling to every existing member, so the group remains
+   // complete even if a member is selected from a different starting point.
+   for(const member of group){
+     for(const [a,b] of [[personId,member.id],[member.id,personId]]){
+       const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:a,related_person_id:b,relationship_type:'sibling',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
+       if(error)throw error;
+     }
+   }
+ }else if(relation==='spouse'){
+   const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:personId,related_person_id:currentId,relationship_type:'spouse',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
+   if(error)throw error;
+ }else if(relation==='parent'){
+   // A parent added to one member becomes a parent of every sibling in this
+   // connected family group. This writes real links for all group members.
+   const group=rel.siblingGroup(currentId,links,people);
+   for(const member of group){
+     const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:member.id,related_person_id:personId,relationship_type:'parent',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
+     if(error)throw error;
+   }
+ }else if(relation==='child'){
+   const {error}=await db.from('ft3_relationships').upsert({network_id:networkId,person_id:childId,related_person_id:parentId,relationship_type:'parent',created_by:user.id},{onConflict:'network_id,person_id,related_person_id,relationship_type'});
+   if(error)throw error;
+ }
+ if(relation==='spouse')currentId=related;else if(relation!=='root')currentId=personId;}
  close('editorOverlay');await refresh();toast('Saved to your family network');}catch(e){toast(e.message||'Could not save record');console.error(e)}}
 async function startApp(sessionUser){if(startupPromise)return startupPromise;startupPromise=(async()=>{user=sessionUser;try{if(inviteToken){const {data:targetNetwork,error:lookupError}=await db.rpc('ft3_get_invite_network',{p_token:inviteToken});if(lookupError)throw lookupError;if(!targetNetwork)throw new Error('This invitation is invalid or has expired.');const {data:membership,error:memberError}=await db.from('ft3_memberships').select('network_id').eq('network_id',targetNetwork).eq('user_id',user.id).eq('status','active').maybeSingle();if(memberError)throw memberError;if(membership){networkId=targetNetwork;await refresh();close('authOverlay');return;}const {error}=await db.rpc('ft3_request_access',{p_token:inviteToken});if(error)throw error;$('authMessage').textContent='Your request to join this family network has been sent. The family owner must approve it. Return to this invitation link after approval.';return;}networkId=await getOrCreateNetwork(user);await refresh();close('authOverlay');}catch(e){$('authMessage').textContent=e.message;open('authOverlay');}})().finally(()=>{startupPromise=null;});return startupPromise;}
 $('signInBtn').onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error){$('authMessage').textContent=error.message;return;}await startApp(data.user);};
@@ -31,7 +62,7 @@ $('signOutBtn').onclick=async()=>{await db.auth.signOut();user=null;networkId=nu
 $('createInviteBtn').onclick=async()=>{try{const token=await createInvite(networkId);const url=`${location.origin}${location.pathname}?invite=${token}`;$('inviteOutput').value=url;await navigator.clipboard?.writeText(url);$('inviteMessage').textContent='Invitation created. The link has been copied when clipboard access is available.';}catch(e){$('inviteMessage').textContent=e.message;}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
 function gestureStart(e){touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};}
-function gestureEnd(e){if(!touchStart||!currentId)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){const siblings=[...rel.siblings(currentId,links,people),people.find(p=>p.id===currentId)].filter(Boolean).sort((a,b)=>(a.birth_date||'9999').localeCompare(b.birth_date||'9999')||a.full_name.localeCompare(b.full_name));const i=siblings.findIndex(p=>p.id===currentId);currentId=siblings[(i+(dx<0?1:-1)+siblings.length)%siblings.length]?.id;paint();}else if(Math.abs(dy)>55){const target=dy>0?rel.parents(currentId,links,people)[0]:rel.children(currentId,links,people)[0];if(target){currentId=target.id;paint();}}}
+function gestureEnd(e){if(!touchStart||!currentId)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){const siblings=rel.siblingGroup(currentId,links,people);const i=siblings.findIndex(p=>p.id===currentId);if(siblings.length>1){currentId=siblings[(i+(dx<0?1:-1)+siblings.length)%siblings.length]?.id;paint();}}else if(Math.abs(dy)>55){const target=dy>0?rel.parents(currentId,links,people)[0]:rel.children(currentId,links,people)[0];if(target){currentId=target.id;paint();}}}
 $('stage').addEventListener('touchstart',gestureStart,{passive:true});$('stage').addEventListener('touchend',gestureEnd,{passive:true});
 db.auth.getSession().then(({data})=>data.session?startApp(data.session.user):showAuth());
 db.auth.onAuthStateChange((_event,session)=>{if(session&&!networkId)startApp(session.user);});
