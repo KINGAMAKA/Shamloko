@@ -27,6 +27,7 @@ function loadPeople(){
   a=Array.isArray(a)&&a.length?a:seed.map(x=>({...x,childrenIds:[...x.childrenIds]}));
   for(const p of a){
     p.childrenIds=Array.isArray(p.childrenIds)?p.childrenIds:[];
+    p.parentIds=Array.isArray(p.parentIds)?p.parentIds:[];
     p.siblingIds=Array.isArray(p.siblingIds)?p.siblingIds:[];
     p.fatherId=p.fatherId||'';p.motherId=p.motherId||'';p.spouseId=p.spouseId||'';p.spouseIds=Array.isArray(p.spouseIds)&&p.spouseIds.length?p.spouseIds:(p.spouseId?[p.spouseId]:[]);
   }
@@ -40,13 +41,35 @@ function loadPeople(){
       p.childrenIds=p.childrenIds.filter(id=>id!==sid);
     }
   }
+  // Reconcile both sides of every parent/child link. Keep parentIds even when
+  // a parent's sex is unknown, so siblings can still be grouped correctly.
+  for(const parent of a){
+    for(const cid of [...parent.childrenIds]){
+      const child=byId(cid);if(!child)continue;
+      child.parentIds=[...new Set([...(child.parentIds||[]),parent.id])];
+      if(parent.sex==='Female'&&!child.motherId)child.motherId=parent.id;
+      if(parent.sex==='Male'&&!child.fatherId)child.fatherId=parent.id;
+    }
+  }
+  for(const child of a){
+    const linkedIds=new Set([child.fatherId,child.motherId,...(child.parentIds||[])].filter(Boolean));
+    for(const parentId of linkedIds){
+      const parent=byId(parentId);if(!parent)continue;
+      if(!parent.childrenIds.includes(child.id))parent.childrenIds.push(child.id);
+      child.parentIds=[...new Set([...(child.parentIds||[]),parent.id])];
+    }
+  }
+  // Preserve legacy spouse-based parent inference where it was already used.
   for(const parent of a){
     for(const cid of parent.childrenIds){
       const child=byId(cid);if(!child)continue;
-      if(parent.sex==='Female'&&!child.motherId)child.motherId=parent.id;
-      if(parent.sex==='Male'&&!child.fatherId)child.fatherId=parent.id;
       const spouseList=(parent.spouseIds||[parent.spouseId]).filter(Boolean).map(byId).filter(Boolean);
-      for(const sp of spouseList){if(sp.sex==='Female'&&!child.motherId)child.motherId=sp.id;if(sp.sex==='Male'&&!child.fatherId)child.fatherId=sp.id;}
+      for(const sp of spouseList){
+        if(sp.sex==='Female'&&!child.motherId)child.motherId=sp.id;
+        if(sp.sex==='Male'&&!child.fatherId)child.fatherId=sp.id;
+        if(!child.parentIds.includes(sp.id))child.parentIds.push(sp.id);
+        if(!sp.childrenIds.includes(child.id))sp.childrenIds.push(child.id);
+      }
     }
   }
   return a;
@@ -178,7 +201,14 @@ function motherOf(p){return p?.motherId?person(p.motherId):null}
 function spousesOf(p){return (p?.spouseIds?.length?p.spouseIds:(p?.spouseId?[p.spouseId]:[])).map(person).filter(Boolean)}
 function spouseOf(p){const list=spousesOf(p);return list.find(x=>x.id===spouseSelections[p?.id])||list[0]||null}
 let activeSpouseId='';const spouseSelections={};
-function childrenOf(p){if(!p)return[];const ids=new Set([...(p.childrenIds||[]),...people.filter(x=>x.fatherId===p.id||x.motherId===p.id).map(x=>x.id)]);return [...ids].map(person).filter(Boolean)}
+function childrenOf(p){
+ if(!p)return[];
+ const ids=new Set([
+  ...(p.childrenIds||[]),
+  ...people.filter(x=>x.fatherId===p.id||x.motherId===p.id||(Array.isArray(x.parentIds)&&x.parentIds.includes(p.id))).map(x=>x.id)
+ ]);
+ return [...ids].map(person).filter(Boolean);
+}
 function nextGenerationOf(p){return childrenOf(p)}
 function parentsOf(p){
  if(!p)return[];
@@ -192,8 +222,31 @@ function parentsOf(p){
 }
 function ancestorsForView(p){const direct=parentsOf(p),grandparents=direct.flatMap(parent=>parentsOf(parent));const seen=new Set();return [...direct,...grandparents].filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true})}
 function isAncestorOf(ancestor,descendant){if(!ancestor||!descendant)return false;const seen=new Set(),stack=[descendant];while(stack.length){const node=stack.pop();if(!node||seen.has(node.id))continue;seen.add(node.id);for(const par of parentsOf(node)){if(par.id===ancestor.id)return true;stack.push(par)}}return false}
-function siblingsOf(p){if(!p)return[];return people.filter(x=>{if(x.id===p.id||isAncestorOf(x,p)||isAncestorOf(p,x))return false;const explicit=(p.siblingIds||[]).includes(x.id)||(x.siblingIds||[]).includes(p.id);const shared=(p.fatherId&&x.fatherId===p.fatherId)||(p.motherId&&x.motherId===p.motherId);const xParents=parentsOf(x);const isNibling=xParents.some(par=>siblingsOfRaw(p).some(sib=>sib.id===par.id));return Boolean((explicit||shared)&&!isNibling)}).sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
-function siblingsOfRaw(p){if(!p)return[];return people.filter(x=>x.id!==p.id&&((p.fatherId&&x.fatherId===p.fatherId)||(p.motherId&&x.motherId===p.motherId)||(p.siblingIds||[]).includes(x.id)||(x.siblingIds||[]).includes(p.id)))}
+function siblingsOfRaw(p){
+ if(!p)return[];
+ const parentIds=new Set(parentsOf(p).map(x=>x.id));
+ return people.filter(x=>{
+  if(x.id===p.id)return false;
+  const sharedParent=parentsOf(x).some(parent=>parentIds.has(parent.id));
+  const explicit=(p.siblingIds||[]).includes(x.id)||(x.siblingIds||[]).includes(p.id);
+  return sharedParent||explicit;
+ });
+}
+function siblingsOf(p){
+ if(!p)return[];
+ const raw=siblingsOfRaw(p);
+ return raw.filter(x=>{
+  if(isAncestorOf(x,p)||isAncestorOf(p,x))return false;
+  const xParents=parentsOf(x);
+  const isNibling=xParents.some(par=>raw.some(sib=>sib.id===par.id));
+  return !isNibling;
+ }).sort((a,b)=>{
+  if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);
+  if(a.birth)return -1;
+  if(b.birth)return 1;
+  return (a.order??999)-(b.order??999);
+ });
+}
 function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family member';if(anchor.id===candidate.id)return anchor.role==='You'?'You':'Self';const sex=candidate.sex,gender=(male,female,neutral='Relative')=>sex==='Male'?male:sex==='Female'?female:neutral;const parents=parentsOf(anchor),kids=childrenOf(anchor),siblings=siblingsOf(anchor);if(parents.some(x=>x.id===candidate.id))return candidate.id===anchor.fatherId?'Father':candidate.id===anchor.motherId?'Mother':'Parent';if(kids.some(x=>x.id===candidate.id))return gender('Son','Daughter','Child');if(siblings.some(x=>x.id===candidate.id))return gender('Brother','Sister','Sibling');if(spousesOf(anchor).some(x=>x.id===candidate.id))return 'Spouse';
  for(const par of parents){if(parentsOf(par).some(x=>x.id===candidate.id))return gender('Grandfather','Grandmother','Grandparent')}
  for(const par of parents){if(siblingsOf(par).some(x=>x.id===candidate.id))return gender(par.id===anchor.fatherId?'Paternal uncle':'Maternal uncle',par.id===anchor.fatherId?'Paternal aunt':'Maternal aunt','Aunt / uncle')}
@@ -201,7 +254,14 @@ function relationshipTo(anchor,candidate){if(!anchor||!candidate)return 'Family 
  for(const par of parents){for(const auntUncle of siblingsOf(par)){if(childrenOf(auntUncle).some(x=>x.id===candidate.id)||candidate.fatherId===auntUncle.id||candidate.motherId===auntUncle.id)return 'Cousin'}}
  return candidate.role||'Family member'}
 function sortedFamily(p){return [p,...siblingsOf(p)].sort((a,b)=>{if(a.birth&&b.birth)return b.birth.localeCompare(a.birth);if(a.birth)return -1;if(b.birth)return 1;return (a.order??999)-(b.order??999)})}
-function windowThree(list,focus){if(!list.length)return[];if(list.length===1)return[list[0]];let i=list.findIndex(x=>x.id===focus);if(i<0)i=0;return [list[(i-1+list.length)%list.length],list[i],list[(i+1)%list.length]]}
+function windowThree(list,focus){
+ if(!list.length)return[];
+ // Show every member when the group fits; do not duplicate a child to fill
+ // the left and right positions in a two-person family.
+ if(list.length<=3)return list;
+ let i=list.findIndex(x=>x.id===focus);if(i<0)i=0;
+ return [list[(i-1+list.length)%list.length],list[i],list[(i+1)%list.length]];
+}
 function addBand(track,list,focus,band){const shown=band==='parents'?list:windowThree(list,focus);if(!shown.length){track.innerHTML=`<div class="person-card selected"><div class="placeholder">＋</div><div class="card-caption"><div class="person-name">${band==='children'?'No children yet':band==='parents'?'No parents recorded':'Add family member'}</div><div class="person-role">Edit a profile to add</div></div></div>`;return}
  track.innerHTML=shown.map(p=>{const active=band!=='parents'&&p.id===focus,src=p.photo||'';return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async" data-photo="${esc(p.id)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}${band==='siblings'&&active?`<button class="person-delete" data-delete="${esc(p.id)}" data-role="${esc(p.role||'family member')}" aria-label="Delete ${esc(p.name)}">×</button>`:""}<div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(band==='siblings'?relationshipTo(current(),p):band==='parents'?relationshipTo(current(),p):relationshipTo(current(),p))}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
  track.querySelectorAll('[data-photo]').forEach(img=>{img.style.pointerEvents='auto';img.addEventListener('click',e=>{e.stopPropagation();const card=img.closest('[data-person]');const isCentral=band==='siblings'&&card?.classList.contains('selected');if(isCentral)showPersonDetails(img.dataset.photo);else card?.click()})});
@@ -252,8 +312,10 @@ $('quickSave').onclick=async()=>{
   let createdPerson=null;
   const makePerson=(role,extra={})=>({id:'person-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,role,photo,birth,sex,order:people.length,fatherId:'',motherId:'',parentIds:[],spouseId:'',spouseIds:[],childrenIds:[],siblingIds:[],...extra});
   if(kind==='sibling'){
-    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',siblingIds:[p.id]});p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
-    for(const parentId of [p.fatherId,p.motherId]){const parent=person(parentId);if(parent&&!parent.childrenIds.includes(sib.id))parent.childrenIds=[...(parent.childrenIds||[]),sib.id]}
+    const existingParents=parentsOf(p),parentIds=existingParents.map(x=>x.id);
+    const sib=makePerson('Sibling',{fatherId:p.fatherId||'',motherId:p.motherId||'',parentIds,siblingIds:[p.id]});
+    p.siblingIds=[...(p.siblingIds||[]),sib.id];people.push(sib);createdPerson=sib;
+    for(const parent of existingParents)parent.childrenIds=[...new Set([...(parent.childrenIds||[]),sib.id])];
   }else if(kind==='spouse'){
     const target=person($('qSpouseOf')?.value);if(!target)throw new Error('Select whose spouse you are adding');
     const sp=makePerson('Spouse',{spouseId:target.id,spouseIds:[target.id]});people.push(sp);
@@ -281,7 +343,7 @@ $('quickSave').onclick=async()=>{
     if(other)other.childrenIds=[...new Set([...(other.childrenIds||[]),child.id])];
   }else if(kind==='grandchild'||kind==='greatgrandchild'){
     const parent=person($('qThrough').value);if(!parent)throw new Error('Choose a valid family member');
-    const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:''});people.push(child);createdPerson=child;parent.childrenIds=[...new Set([...(parent.childrenIds||[]),child.id])];
+    const child=makePerson(kind==='grandchild'?'Grandchild':'Great-grandchild',{fatherId:parent.sex==='Male'?parent.id:'',motherId:parent.sex==='Female'?parent.id:'',parentIds:[parent.id]});people.push(child);createdPerson=child;parent.childrenIds=[...new Set([...(parent.childrenIds||[]),child.id])];
   }else throw new Error('Unknown family relationship action');
   persist();const committed=await commitFamilyChange();
   if(!committed){people=JSON.parse(before);persist();return}
