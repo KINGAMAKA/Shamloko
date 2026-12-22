@@ -9,6 +9,8 @@
 #stage .band.ancestor .person-card{width:22%;height:76%;opacity:.82}
 #stage .band.ancestor .person-name{font-size:clamp(9px,2.5vw,14px)}
 #stage .band.top .person-card{width:22%;height:76%}
+/* A little extra breathing room between children without changing the card design. */
+#stage>.band.bottom .person-card{width:23%;height:76%;left:calc(50% + var(--card-offset,0)*26vw)}
 #readOnlyNotice{flex:none;text-align:center;padding:5px 8px;background:#d9bd8320;color:#ead8b3;font-size:10px;letter-spacing:.04em;border-top:1px solid #d9bd8330}
 #readOnlyNotice[hidden]{display:none!important}
 .bottom-nav button[hidden]{display:none!important}
