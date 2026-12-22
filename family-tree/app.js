@@ -206,7 +206,7 @@ function addBand(track,list,focus,band){const shown=band==='parents'?list:window
  track.innerHTML=shown.map(p=>{const active=band!=='parents'&&p.id===focus,src=p.photo||'';return `<article class="person-card ${active?'selected':''}" data-person="${esc(p.id)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async" data-photo="${esc(p.id)}">`:`<div class="placeholder">${esc(initials(p.name))}</div>`}${band==='siblings'&&active?`<button class="person-delete" data-delete="${esc(p.id)}" data-role="${esc(p.role||'family member')}" aria-label="Delete ${esc(p.name)}">×</button>`:""}<div class="card-caption"><div class="person-name">${esc(p.name)}</div><div class="person-role">${esc(band==='siblings'?relationshipTo(current(),p):band==='parents'?relationshipTo(current(),p):relationshipTo(current(),p))}${p.birth?' · '+esc(p.birth.slice(0,4)):''}</div></div><button class="person-edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✎</button></article>`}).join('');
  track.querySelectorAll('[data-photo]').forEach(img=>{img.style.pointerEvents='auto';img.addEventListener('click',e=>{e.stopPropagation();const card=img.closest('[data-person]');const isCentral=band==='siblings'&&card?.classList.contains('selected');if(isCentral)showPersonDetails(img.dataset.photo);else card?.click()})});
  track.querySelectorAll('[data-person]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('[data-edit],[data-delete],[data-spouse]'))return;const id=card.dataset.person;if(band==='siblings'&&card.classList.contains('selected')){showPersonDetails(id);return}if(band==='siblings'||band==='parents'||band==='children'){currentId=id;persist();paint()}}));track.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openEditor(btn.dataset.edit)}));track.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();confirmDeletePerson(btn.dataset.delete,btn.dataset.role)}));track.querySelectorAll('[data-sibling-add]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();editingId=btn.dataset.siblingAdd;openQuick('sibling')}))}
-function paint(){const p=current();if(!p){if(cloudReady&&!readOnly)showLanding();return;}const siblingList=sortedFamily(p);const parentList=parentsOf(p);const kids=nextGenerationOf(p);
+function paint(){const p=current();if(!p){if(cloudReady&&!readOnly)showNoFamilyNotice();return;}const siblingList=sortedFamily(p);const parentList=parentsOf(p);const kids=nextGenerationOf(p);
  addBand($('siblingTrack'),siblingList,p.id,'siblings');const parentTrack=$('parentTrack');parentTrack.style.justifyContent='center';parentTrack.style.overflowX='hidden';parentTrack.style.overflowY='hidden';addBand(parentTrack,parentList,'','parents');addBand($('childrenTrack'),kids,kids[0]?.id,'children');if(readOnly)document.querySelectorAll('.person-edit,.person-delete').forEach(x=>x.style.display='none');
  const spouseList=spousesOf(p);activeSpouseId=spouseList.some(x=>x.id===spouseSelections[p.id])?spouseSelections[p.id]:(spouseList[0]?.id||'');const sp=spouseList.find(x=>x.id===activeSpouseId)||spouseList[0],sb=$('spouseButton');sb.classList.toggle('empty',!sp);sb.style.display=sp?'grid':'none';sb.innerHTML=sp?(sp.photo?`<img src="${esc(sp.photo)}" alt="${esc(sp.name)}" loading="lazy" decoding="async">`:esc(initials(sp.name))):'';sb.dataset.count=String(spouseList.length);sb.title=spouseList.length>1?`${sp.name} · ${spouseList.indexOf(sp)+1} of ${spouseList.length} spouses`:(sp?.name||'');sb.onclick=()=>{if(sp){currentId=sp.id;persist();paint()}};const nextSpouse=$('spouseNext');nextSpouse.style.display=spouseList.length>1?'grid':'none';nextSpouse.onclick=()=>{if(spouseList.length>1){const i=spouseList.findIndex(x=>x.id===sp.id),next=spouseList[(i+1)%spouseList.length];spouseSelections[p.id]=next.id;activeSpouseId=next.id;paint();showToast(`Spouse ${spouseList.indexOf(next)+1} of ${spouseList.length}: ${next.name}`)}};
  $('parentBand').style.opacity=parentList.length?'0.95':'.28';$('childrenBand').style.opacity=kids.length?'0.95':'.28';}
@@ -313,7 +313,7 @@ async function reloadNetworkAfterDeletion(message){
   if(error)throw error;if(!data)throw new Error('The family network could not be reloaded after deletion.');
   people=Array.isArray(data.data)?data.data:[];networkOwnerId=data.owner_id;isNetworkOwner=String(networkOwnerId)===String(currentUser?.id);
   if(!people.some(x=>x.id===currentId))currentId=people.find(x=>String(x.linked_user_id||'')===String(currentUser?.id))?.id||people[0]?.id||'';
-  persist();if(people.length)paint();else showLanding();showToast(message);
+  persist();if(people.length)paint();else showNoFamilyNotice();showToast(message);
 }
 $('save').onclick=async()=>{
   const p=person(editingId),card=$('profileList').querySelector('.person-edit-card');
@@ -347,7 +347,7 @@ const authPanel=document.createElement('div');authPanel.id='ftAuthPanel';documen
 function showAuth(message=''){authPanel.innerHTML=`<button type="button" id="ftAuthClose" class="ft-screen-x" aria-label="Close">×</button><div class="ft-auth-card"><div class="ft-brand">Family Tree <span>· Shamloko</span></div><h2 id="ftAuthTitle">Continue with Shamloko</h2><p class="ft-muted">Use the same account you use on iShamloco. You do not need a separate Family Tree account.</p><div id="ftInviteNotice"></div><div id="ftFullNameWrap"><label>Full name</label><input id="ftFullName" autocomplete="name" placeholder="Your full name"></div><label>Email address</label><input id="ftEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="ftPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"><label class="ft-remember"><input id="ftRemember" type="checkbox" checked> Keep me signed in</label><button id="ftLogin">Sign in with Shamloko</button><button id="ftSignup" class="ft-secondary">Create Shamloko account</button><div id="ftAuthMessage" class="ft-muted">${esc(message)}</div></div>`;
  authPanel.querySelector('#ftAuthClose').onclick=()=>{if(history.length>1){history.back();return}location.href='https://kingamaka.github.io/Shamloko/index.html'};
  const nameWrap=authPanel.querySelector('#ftFullNameWrap');nameWrap.style.display='none';
- authPanel.querySelector('#ftSignup').onclick=async()=>{const name=authPanel.querySelector('#ftFullName').value.trim(),email=authPanel.querySelector('#ftEmail').value.trim(),password=authPanel.querySelector('#ftPassword').value;const msg=authPanel.querySelector('#ftAuthMessage');if(!name||!email||password.length<6){msg.textContent='Enter your full name, email and a password of at least 6 characters.';return}localStorage.setItem('shamloko_remember',authPanel.querySelector('#ftRemember').checked?'1':'0');const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,name}}});if(error){const duplicate=/already (been )?registered|already exists|user already/i.test(error.message||'');msg.textContent=duplicate?'This email already has a Shamloko account. Your family invitation is still saved. Use “Sign in with Shamloko” below with this email and its existing password; after sign-in, we will return you to the invited family.':error.message;authPanel.querySelector('#ftLogin').textContent='Sign in and open invited family';return}if(!data.session){msg.textContent='Account created. If email confirmation is required, confirm it, then reopen this same invitation link and sign in. Your invitation link has not been changed.';return}currentUser=data.user;await enterFamily(name)};
+ authPanel.querySelector('#ftSignup').onclick=async()=>{const name=authPanel.querySelector('#ftFullName').value.trim(),email=authPanel.querySelector('#ftEmail').value.trim(),password=authPanel.querySelector('#ftPassword').value;const msg=authPanel.querySelector('#ftAuthMessage');if(!name||!email||password.length<6){msg.textContent='Enter your full name, email and a password of at least 6 characters.';return}localStorage.setItem('shamloko_remember',authPanel.querySelector('#ftRemember').checked?'1':'0');localStorage.setItem('ft_new_signup_pending','1');const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,name}}});if(error){localStorage.removeItem('ft_new_signup_pending');const duplicate=/already (been )?registered|already exists|user already/i.test(error.message||'');msg.textContent=duplicate?'This email already has a Shamloko account. Your family invitation is still saved. Use “Sign in with Shamloko” below with this email and its existing password; after sign-in, we will return you to the invited family.':error.message;authPanel.querySelector('#ftLogin').textContent='Sign in and open invited family';return}if(!data.session){msg.textContent='Account created. If email confirmation is required, confirm it, then reopen this same invitation link and sign in. Your invitation link has not been changed.';return}currentUser=data.user;await enterFamily(name)};
  authPanel.querySelector('#ftLogin').onclick=async()=>{const email=authPanel.querySelector('#ftEmail').value.trim(),password=authPanel.querySelector('#ftPassword').value,msg=authPanel.querySelector('#ftAuthMessage');if(!email||!password){msg.textContent='Enter your email and password.';return}localStorage.setItem('shamloko_remember',authPanel.querySelector('#ftRemember').checked?'1':'0');const {data,error}=await db.auth.signInWithPassword({email,password});if(error){msg.textContent=error.message;return}currentUser=data.user;const typedName=authPanel.querySelector('#ftFullName').value.trim();const fullName=typedName||data.user.user_metadata?.full_name||data.user.user_metadata?.name||email.split('@')[0];if(typedName){await db.auth.updateUser({data:{full_name:typedName,name:typedName}})}await enterFamily(fullName)};
  authPanel.querySelector('#ftFullNameWrap').style.display='block';
  if(inviteToken){authPanel.querySelector('#ftInviteNotice').innerHTML='<div class="ft-invite-note">You have been invited to view a family tree. Sign in or create an account to contribute.</div>';}
@@ -378,6 +378,23 @@ async function reviewDeletion(requestId,approve){
   const action=approve?'approve':'decline';if(!window.confirm(`${approve?'Approve':'Decline'} this profile deletion request?`))return;
   try{const {data,error}=await db.rpc('ft_v2_review_delete_request',{p_request_id:requestId,p_approve:approve});if(error)throw error;if(approve){await reloadNetworkAfterDeletion('Deletion approved and profile removed.')}else{showToast('Deletion request declined.');}await showProfile();}
   catch(e){showToast('Could not '+action+' deletion: '+(e?.message||String(e)))}
+}
+function showNoFamilyNotice(){
+  // Existing accounts must never be sent to first-time family-network onboarding
+  // merely because a relationship save, refresh, or lookup temporarily returned no profiles.
+  const panel=$('ftEmptyNetwork');
+  if(panel)panel.style.display='none';
+  $('stage').style.display='';
+  $('ftControls').style.display='grid';
+  const cached=(()=>{try{return JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{return []}})();
+  if((!Array.isArray(people)||!people.length)&&Array.isArray(cached)&&cached.length)people=cached;
+  if(Array.isArray(people)&&people.length){
+    const savedId=localStorage.getItem('shamlokoFamilyCurrentId');
+    currentId=(savedId&&people.some(x=>x.id===savedId))?savedId:(people.find(x=>String(x.linked_user_id||'')===String(currentUser?.id||''))?.id||people.find(x=>x.role==='You')?.id||people[0].id);
+    paint();
+  }else{
+    showToast('Your account is signed in. No family profiles are currently available; your existing network has not been replaced.');
+  }
 }
 function showLanding(){
   $('stage').style.display='none';$('editor').classList.remove('open');$('landing').style.display='none';
@@ -463,7 +480,10 @@ async function resolveMyNetworkId(){
   if(resolverError)throw new Error('Could not resolve your family network. Existing owner and membership records were checked. '+(resolverError.message||String(resolverError)));
   return null;
 }
-async function enterFamily(fullName){
+async function enterFamily(fullName,options={}){
+  const pendingSignup=localStorage.getItem('ft_new_signup_pending')==='1';
+  const isNewSignup=options.isNewSignup===true||pendingSignup;
+  if(isNewSignup)localStorage.removeItem('ft_new_signup_pending');
   hideAuth();readOnly=false;
   // If this session came from an invitation, accept that exact family first and load that network by ID.
   if(inviteToken){
@@ -483,7 +503,7 @@ async function enterFamily(fullName){
     currentId=inviteData.person_local_id||people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))?.id||inviteData.landing_person_local_id||people.find(x=>x.role==='You')?.id||people[0]?.id||'';
     history.replaceState({},'',location.pathname);
     inviteToken='';
-    cloudReady=true;cloudStatus='Connected — syncing';startRealtimeSync();persist();if(people.length)paint();else showLanding();return;
+    cloudReady=true;cloudStatus='Connected — syncing';startRealtimeSync();persist();if(people.length)paint();else showNoFamilyNotice();return;
   }
   let q;
   if(!networkId){
@@ -500,7 +520,12 @@ async function enterFamily(fullName){
     // new account is shown the Create a family network screen instead of an empty tree.
     let local=[];try{local=JSON.parse(localStorage.getItem('shamlokoFamilyCircular')||'[]')}catch{}
     const usable=Array.isArray(local)&&local.length>0;
-    if(!usable){people=[];networkId=null;networkOwnerId=currentUser.id;isNetworkOwner=true;cloudReady=false;showLanding();return;}
+    if(!usable){
+      people=[];networkId=null;networkOwnerId=currentUser.id;isNetworkOwner=true;cloudReady=false;
+      if(isNewSignup)showLanding();
+      else showNoFamilyNotice();
+      return;
+    }
     people=local;
     const owner=people.find(x=>String(x.linked_user_id||'')===String(currentUser.id))||people.find(x=>x.role==='You')||people[0];
     if(owner){owner.linked_user_id=currentUser.id;owner.role='You';}
@@ -518,7 +543,7 @@ async function enterFamily(fullName){
   cloudReady=true;cloudStatus='Connected and verified — saved to Supabase';
   startRealtimeSync();
   currentId=myProfile?.id||people[0]?.id||'';
-  persist();if(people.length){$('ftEmptyNetwork')?.style.setProperty('display','none');$('ftControls').style.display='grid';$('stage').style.display='';paint()}else showLanding();
+  persist();if(people.length){$('ftEmptyNetwork')?.style.setProperty('display','none');$('ftControls').style.display='grid';$('stage').style.display='';paint()}else showNoFamilyNotice();
 }
 async function startFamilyTree(){
   const {data,error}=await db.auth.getSession();if(error){showAuth(error.message);return}const session=data.session;
